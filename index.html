@@ -370,7 +370,7 @@
       <!-- Top 5 -->
       <div class="top-frame bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-xl relative">
         <div id="partyLayer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl z-20"></div>
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3 relative z-10 gap-2">
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 relative z-10 gap-2">
           <div class="flex items-center gap-2">
             <span class="top-trophy text-2xl">🏆</span>
             <div>
@@ -378,7 +378,7 @@
               <p class="text-[10px] sm:text-[11px] text-slate-400" id="topSubtitle"></p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <select id="topNSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"><option value="5">Top 5</option><option value="10">Top 10</option></select>
             <select id="topSort" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"></select>
             <button id="partyPopBtn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">🎉 Pop</button>
@@ -728,7 +728,7 @@
         </select>
       </div>
       <div class="grid grid-cols-12 gap-2 text-[10px] font-semibold text-slate-400 px-1.5">
-        <span class="col-span-4">Associate</span><span class="col-span-2">Code (auto)</span><span class="col-span-2 text-amber-300">Entered</span><span class="col-span-3" id="mgrValLabel">Qty</span>
+        <span class="col-span-5">Associate</span><span class="col-span-2">Code</span><span class="col-span-2 text-amber-300">Entered</span><span class="col-span-2" id="mgrValLabel">Qty</span>
       </div>
       <div id="mgrRows" class="space-y-2"></div>
       <p id="mgrError" class="hidden text-xs text-rose-400 font-semibold whitespace-pre-line"></p>
@@ -3356,10 +3356,10 @@ function addMgrRow() {
   d.className = "mgr-row grid grid-cols-12 gap-2 items-center rounded-xl border border-slate-800 p-1.5";
   const f = "bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-emerald-500";
   d.innerHTML = `
-    <select class="mgr-name col-span-4 ${f}"></select>
-    <input class="mgr-code col-span-2 ${f} text-emerald-300 font-bold" type="text" readonly tabindex="-1" placeholder="Auto" />
+    <select class="mgr-name col-span-5 ${f} min-w-0 px-1.5"></select>
+    <input class="mgr-code col-span-2 ${f} px-1 text-[11px] min-w-0 text-emerald-300 font-bold" type="text" readonly tabindex="-1" placeholder="Auto" />
     <div class="mgr-had col-span-2 text-center text-xs font-extrabold text-slate-600">–</div>
-    <input class="mgr-val col-span-3 ${f}" type="number" inputmode="numeric" step="1" min="0" />
+    <input class="mgr-val col-span-2 ${f} px-1.5 min-w-0" type="number" inputmode="numeric" step="1" min="0" />
     <button type="button" class="mgr-del col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm">✕</button>`;
   const nameSel = d.querySelector(".mgr-name"), codeBox = d.querySelector(".mgr-code");
   nameSel.addEventListener("change", () => { codeBox.value = nameSel.value ? codeOf(nameSel.value) : ""; mgrShowEntered(); });   // employee code fills automatically
@@ -3390,10 +3390,10 @@ function addMgrFixedRow(st, isAmt) {
   d.className = "mgr-row grid grid-cols-12 gap-2 items-center rounded-xl border border-slate-800 p-1.5";
   const f = "bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-emerald-500";
   d.innerHTML = `
-    <select class="mgr-name col-span-4 ${f}" data-fixed="1" disabled style="opacity:1"><option value="${escapeHtml(st.id)}">${escapeHtml(st.name)}</option></select>
-    <input class="mgr-code col-span-2 ${f} text-emerald-300 font-bold" type="text" readonly tabindex="-1" value="${escapeHtml(st.code || st.id)}" />
+    <select class="mgr-name col-span-5 ${f} min-w-0 px-1.5" data-fixed="1" disabled style="opacity:1"><option value="${escapeHtml(st.id)}">${escapeHtml(st.name)}</option></select>
+    <input class="mgr-code col-span-2 ${f} px-1 text-[11px] min-w-0 text-emerald-300 font-bold" type="text" readonly tabindex="-1" value="${escapeHtml(st.code || st.id)}" />
     <div class="mgr-had col-span-2 text-center text-xs font-extrabold text-slate-600">–</div>
-    <input class="mgr-val col-span-3 ${f}" type="number" inputmode="numeric" step="1" min="0" placeholder="${isAmt ? "Price" : drive.type === "Weight" ? "Kg" : "Qty"}" />
+    <input class="mgr-val col-span-2 ${f} px-1.5 min-w-0" type="number" inputmode="numeric" step="1" min="0" placeholder="${isAmt ? "Price" : drive.type === "Weight" ? "Kg" : "Qty"}" />
     <button type="button" class="mgr-del col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm" title="Remove">✕</button>`;
   d.querySelector(".mgr-del").addEventListener("click", () => {
     if (document.querySelectorAll("#mgrRows .mgr-row").length > 1) d.remove(); else resetMgrRows();
