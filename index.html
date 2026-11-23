@@ -361,7 +361,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <select id="topNSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"><option value="5">Top 5</option><option value="10">Top 10</option></select>
             <select id="topSort" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"></select>
-            <button id="topCopyBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">📋 Copy</button>
+            <button id="topSendBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5b] text-slate-950 px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07s.89 2.4 1 2.56c.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29-.25-.13-1.47-.72-1.69-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.78.96-.15.17-.29.19-.54.06-.26-.13-1.06-.39-2.01-1.24-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48z"/></svg>Send</button>
           </div>
         </div>
         <div id="topList" class="space-y-2.5 mt-3 relative z-10"></div>
@@ -402,8 +402,7 @@
           <select id="deptSortSel" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-bold focus:outline-none">
             <option value="total">Sort: Count</option><option value="share">Sort: Contribution %</option><option value="ach">Sort: Achievement %</option>
           </select>
-          <button id="deptImgBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition">🖼 Image</button>
-          <button id="deptMsgBtn" type="button" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition">💬 Copy message</button>
+          <button id="deptSendBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5b] text-slate-950 px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07s.89 2.4 1 2.56c.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29-.25-.13-1.47-.72-1.69-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.78.96-.15.17-.29.19-.54.06-.26-.13-1.06-.39-2.01-1.24-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48z"/></svg>Send</button>
         </div>
         <div id="deptRanking" class="space-y-3"></div>
       </div>
@@ -2126,7 +2125,8 @@ function computeReportsData() {
     .map(x => { const m = mval(x); if (m !== rkPrev) { rkc++; rkPrev = m; } return { ...x, rk: rkc }; })
     .filter(x => x.rk <= state.topN);                      // Top 5 = the first 5 POSITIONS, however many people tie
   const lowDept = (state.lowestDept === "All" || dl.includes(state.lowestDept)) ? state.lowestDept : "All";
-  const lowPool = rankedAll.filter(s => lowDept === "All" || s.dept === lowDept);
+  const topIds = new Set(top5.map(x => x.id));            // someone who is in the Top list never shows under Lowest / Zero
+  const lowPool = rankedAll.filter(s => (lowDept === "All" || s.dept === lowDept) && !topIds.has(s.id));
   const lowest5 = lowPool.filter(s => s.achieved > 0).sort((a, b) => a.achieved - b.achieved || a.name.localeCompare(b.name)).slice(0, state.lowN);
   const zeroPerformers = lowPool.filter(s => s.achieved === 0).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -2189,7 +2189,7 @@ function computeReportsData() {
   const orphans = Object.values(orphanMap);
   const storeTotal = driveEntries.reduce((s, e) => s + e.value, 0);
   const storeTarget = storeTargetOver(drive, tDates);
-  return { drive, sorted, top5, lowest5, deptRankings, whatsappText, activeTrackerDept, lowDept, zeroPerformers, rankDept, driveEntries, tDates, dl, storeTotal, storeTarget, orphans };
+  return { drive, sorted, rankedCount: rankedAll.length, withCount: rankedAll.filter(x => x.achieved > 0).length, top5, lowest5, deptRankings, whatsappText, activeTrackerDept, lowDept, zeroPerformers, rankDept, driveEntries, tDates, dl, storeTotal, storeTarget, orphans };
 }
 
 function renderReports() {
@@ -2238,6 +2238,7 @@ function renderReports() {
   const maxAch = Math.max(1, ...data.top5.map(x => x.achieved));
   const tsig = JSON.stringify(data.top5.map(x => [x.id, x.achieved, x.target])) + "|" + state.topN + "|" + state.topSortMode;
   const fresh = tsig !== state.topSig; state.topSig = tsig;
+  state.lastReport = data;
   state.topShare = { rows: data.top5.map((x, i) => ({ rank: ranks[i], name: x.name, dept: x.dept, achieved: x.achieved, target: x.target, pct: x.pct, entries: x.entries })), drive, unit, n: state.topN, dept: state.reportDept, date: state.reportDate };
   const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
   const chipCls = pc => pc >= 100 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" : pc >= 50 ? "bg-amber-500/15 text-amber-300 border-amber-500/40" : "bg-rose-500/15 text-rose-300 border-rose-500/40";
@@ -2290,7 +2291,7 @@ function renderReports() {
         <p class="text-[10px] text-slate-400">${st.target > 0 ? st.pct + "% Goal" : st.entries + " entries"}</p>
       </div>
     </div>
-  `).join("") || `<p class="text-xs text-slate-500 text-center py-4">No performers with a count in this filter</p>`;
+  `).join("") || `<p class="text-xs text-slate-500 text-center py-4">No other performers with a count – everyone is already in the Top list</p>`;
   const lowSel = document.getElementById("lowestDeptSelect");
   lowSel.innerHTML = ["All", ...driveDepts(drive)].map(d => `<option value="${escapeHtml(d)}"${d === data.lowDept ? " selected" : ""}>${d === "All" ? "All depts" : escapeHtml(d)}</option>`).join("");
 
@@ -4420,16 +4421,43 @@ function drawTopImage() {
   T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, H - 38, 18, "#64748b", "600", "center");
   return cv;
 }
-document.getElementById("topCopyBtn").addEventListener("click", async () => {
-  const cv = drawTopImage(); if (!cv) { showNotice("Nothing to copy", "There are no top performers to show yet."); return; }
-  const b = await new Promise(res => cv.toBlob(res, "image/png")), name = `Top${state.topShare.n}_${(state.topShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`;
-  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); flashBtn("topCopyBtn", "✓ Copied"); }
-  catch (_) {
-    try { const f = new File([b], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Top performers" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    downloadBlob(b, name); showNotice("Image downloaded", "This browser did not allow copying, so the image was saved. Attach it in WhatsApp from your gallery.");
-  }
+/* ---------- Send to WhatsApp: image + analysis message in ONE share ---------- */
+async function sendToWhatsApp(cv, name, text, title) {
+  const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+  try { await navigator.clipboard.writeText(text); } catch (_) { /* the message also travels with the share below */ }
+  const file = new File([blob], name, { type: "image/png" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file], text })) { await navigator.share({ files: [file], text, title }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  downloadBlob(blob, name);                            // computers: save the picture, open WhatsApp with the message ready
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
+  showNotice("Almost done", "WhatsApp opened with the message ready. The picture was saved to your downloads – attach it in the chat.");
+}
+function topAnalysisMessage() {
+  const t = state.topShare, d = state.lastReport; if (!t || !d || !t.rows.length) return "";
+  const u = t.unit, V = v => deptValTxt(u, v), MED = ["🥇", "🥈", "🥉"], dateTxt = t.date === "span" ? "Entire span" : formatDisplayDate(t.date);
+  const L = [`🏆 *${t.drive.name} – Top ${t.n} Performers*`, `📅 ${dateTxt} • ${t.dept === "All" ? "All departments" : t.dept}`, ""];
+  t.rows.forEach(r => L.push(`${r.rank <= 3 ? MED[r.rank - 1] : r.rank + "."} *${r.name}* (${r.dept}) – ${V(r.achieved)}${r.target > 0 ? " | " + r.pct + "%" : ""}`));
+  const topSum = t.rows.reduce((n, r) => n + r.achieved, 0), tot = d.storeTotal, tgt = d.storeTarget, pending = d.rankedCount - d.withCount;
+  L.push("", "📊 *Analysis*", `• Store total: *${V(tot)}*${tgt > 0 ? " of " + V(tgt) + " (" + Math.round(tot / tgt * 100) + "%)" : ""}`,
+    `• ${d.withCount} of ${d.rankedCount} associates have logged a count${pending > 0 ? " – " + pending + " yet to start" : " – everyone is on the board 👏"}`);
+  if (tot > 0) L.push(`• Top ${t.n} contributed ${Math.round(topSum / tot * 100)}% of the total`);
+  const dr = d.deptRankings.slice().sort((a, b) => b.total - a.total)[0]; if (dr && tot > 0) L.push(`• Leading department: *${dr.dept}* (${Math.round(dr.total / tot * 100)}%)`);
+  if (d.lowest5.length) { L.push("", `⚠️ *Lowest ${d.lowest5.length} performers – need support*`); d.lowest5.forEach((r, i) => L.push(`${i + 1}. ${r.name} (${r.dept}) – ${V(r.achieved)}`)); }
+  else L.push("", "✅ Everyone with a count is already in the top list");
+  const z = d.zeroPerformers;
+  if (z.length) { const nm = z.slice(0, 15).map(x => x.name).join(", "); L.push("", `🚫 *Zero count (${z.length}):* ${nm}${z.length > 15 ? " +" + (z.length - 15) + " more" : ""}`); }
+  L.push("", "💪 Let's push – every piece counts!");
+  return L.join("\n");
+}
+document.getElementById("topSendBtn").addEventListener("click", () => {
+  const cv = drawTopImage(); if (!cv) { showNotice("Nothing to send", "There are no top performers to show yet."); return; }
+  sendToWhatsApp(cv, `Top${state.topShare.n}_${(state.topShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`, topAnalysisMessage(), "Top performers");
 });
-
+document.getElementById("deptSendBtn").addEventListener("click", () => {
+  const cv = drawDeptImage(); if (!cv) { showNotice("Nothing to send", "No department has any count yet."); return; }
+  sendToWhatsApp(cv, `DeptRanking_${(state.deptShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`, deptMessage(), "Department ranking");
+});
 
 /* ---------- Department ranking: sort, share as image, copy message ---------- */
 document.getElementById("deptSortSel").addEventListener("change", e => { state.deptSort = e.target.value; renderReports(); });
@@ -4473,26 +4501,14 @@ function deptMessage() {
   const lines = [`🏬 *${d.drive.name} – Department Ranking*`, `📅 ${deptDateTxt(d)} • sorted by ${modeTxt}`, ""];
   d.rows.forEach(r => lines.push(`${r.rk <= 3 ? MED[r.rk - 1] : r.rk + "."} *${r.dept}* – ${deptValTxt(d.unit, r.total)}${r.deptTarget > 0 ? " / " + deptValTxt(d.unit, r.deptTarget) : ""} | Share ${Math.round(r.share)}%${r.deptTarget > 0 ? " | Ach " + r.ach + "%" : ""}`));
   lines.push("", `🏪 *Store total:* ${deptValTxt(d.unit, d.storeTotal)}${d.storeTarget > 0 ? " / " + deptValTxt(d.unit, d.storeTarget) + " (" + Math.round(d.storeTotal / d.storeTarget * 100) + "%)" : ""}`);
-  const lead = d.rows[0], same = d.rows.filter(r => r.rk === 1).map(r => r.dept).join(" & ");
-  lines.push(`🔥 Leading: *${same}*${d.rows.length > 1 && d.mode === "total" ? " – keep pushing, every piece counts!" : ""}`);
+  const same = d.rows.filter(r => r.rk === 1).map(r => r.dept).join(" & "), last = d.rows[d.rows.length - 1], tot = d.rows.reduce((n, r) => n + r.total, 0);
+  lines.push("", "📊 *Analysis*", `• Leading: *${same}*${tot > 0 ? " with " + Math.round(d.rows[0].total / tot * 100) + "% of the total" : ""}`);
+  if (d.rows.length > 1 && last.rk !== 1) lines.push(`• Needs a push: *${last.dept}* (${deptValTxt(d.unit, last.total)}${tot > 0 ? ", " + Math.round(last.total / tot * 100) + "%" : ""})`);
+  const behind = d.rows.filter(r => r.deptTarget > 0 && r.ach < 100); if (behind.length) lines.push(`• Below target: ${behind.map(r => r.dept + " " + r.ach + "%").join(", ")}`);
+  const ahead = d.rows.filter(r => r.deptTarget > 0 && r.ach >= 100); if (ahead.length) lines.push(`• Target achieved: ${ahead.map(r => r.dept).join(", ")} ✅`);
+  lines.push("", "💪 Let's push – every piece counts!");
   return lines.join("\n");
 }
-document.getElementById("deptImgBtn").addEventListener("click", async () => {
-  const cv = drawDeptImage(); if (!cv) { showNotice("Nothing to share", "No department has any count yet."); return; }
-  const b = await new Promise(res => cv.toBlob(res, "image/png")), name = `DeptRanking_${(state.deptShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`;
-  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); flashBtn("deptImgBtn", "✓ Copied"); }
-  catch (_) {
-    try { const f = new File([b], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Department ranking" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    downloadBlob(b, name); showNotice("Image downloaded", "This browser did not allow copying, so the image was saved. Attach it in WhatsApp from your gallery.");
-  }
-});
-document.getElementById("deptMsgBtn").addEventListener("click", async () => {
-  const t = deptMessage(); if (!t) { showNotice("Nothing to copy", "No department has any count yet."); return; }
-  try { await navigator.clipboard.writeText(t); }
-  catch (_) { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); }
-  flashBtn("deptMsgBtn", "✓ Message copied");
-});
-
 /* ---------- Campaign Dashboard as a portrait image (WhatsApp) ---------- */
 function drawCampaignImage() {
   const drive = cdDriveGet(); if (!drive) return null;
