@@ -28,26 +28,6 @@
   .animate-raindrop-toast {
     animation: raindropPopAndFall 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes partyPopperArc {
-    0%   { opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(0.3); }
-    12%  { opacity: 1; transform: translate(calc(var(--tx) * 0.65), calc(var(--ty) * 0.72)) rotate(calc(var(--rot) * 0.4)) scale(1.15); }
-    42%  { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); }
-    100% { opacity: 0; transform: translate(calc(var(--tx) + var(--drift)), calc(var(--ty) + var(--fall))) rotate(calc(var(--rot) + 270deg)) scale(0.75); }
-  }
-  .animate-party-confetti {
-    animation: partyPopperArc 2.2s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
-    animation-delay: var(--delay, 0ms);
-  }
-  @keyframes popperRecoil {
-    0%   { transform: scale(0.65) rotate(-14deg); opacity: 0; }
-    18%  { transform: scale(1.22) rotate(6deg); opacity: 1; }
-    35%  { transform: scale(0.95) rotate(-2deg); opacity: 1; }
-    82%  { transform: scale(1) rotate(0deg); opacity: 0.95; }
-    100% { transform: scale(0.85) rotate(0deg); opacity: 0; }
-  }
-  .animate-popper-cannon {
-    animation: popperRecoil 2.2s ease-out forwards;
-  }
   @keyframes spinSlow {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -75,6 +55,8 @@
     background-attachment: fixed;
   }
   /* ---- Top performers ---- */
+  .st-track { height: 9px; border-radius: 9px; background: rgba(148,163,184,.2); overflow: hidden; } .st-track i { display: block; width: 0; height: 100%; border-radius: 9px; background: linear-gradient(90deg,#10b981,#a3e635); transition: width 1.3s cubic-bezier(.22,1,.36,1); position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(52,211,153,.6); }
+  .st-track i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); transform: translateX(-100%); animation: topSweep 2.4s ease-in-out infinite; }
   @property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   .top-frame { border: 2px solid rgba(251,191,36,.55); box-shadow: 0 0 32px -10px rgba(251,191,36,.55), inset 0 0 40px -28px rgba(251,191,36,.6); animation: topGlow 3.2s ease-in-out infinite; }
   .top-frame::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 30;
@@ -358,6 +340,7 @@
         <p id="storeTotalLabel" class="text-[11px] text-slate-500"></p>
       </div>
       <p id="storeTotalValue" class="text-lg font-extrabold font-mono text-emerald-400"></p>
+      <div class="st-track w-full"><i id="storeBar"></i></div>
     </div>
 
     <div id="orphanWarn" class="hidden bg-amber-950/60 border border-amber-700/70 rounded-2xl px-4 py-3 text-xs text-amber-200 leading-relaxed"></div>
@@ -367,7 +350,6 @@
       <!-- Top 5 -->
       <div class="top-frame bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-xl relative">
         <canvas id="fwCanvas" class="pointer-events-none absolute inset-0 w-full h-full rounded-2xl" style="z-index:15"></canvas>
-        <div id="partyLayer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl z-20"></div>
         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 relative z-10 gap-2">
           <div class="flex items-center gap-2">
             <span class="top-trophy text-2xl">🏆</span>
@@ -379,7 +361,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <select id="topNSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"><option value="5">Top 5</option><option value="10">Top 10</option></select>
             <select id="topSort" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"></select>
-            <button id="partyPopBtn" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">🎉 Pop</button>
+            <button id="topCopyBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">📋 Copy</button>
           </div>
         </div>
         <div id="topList" class="space-y-2.5 mt-3 relative z-10"></div>
@@ -413,8 +395,15 @@
           <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4"/></svg>
           <div>
             <h3 class="font-extrabold text-sm text-white">Top Departments Ranking</h3>
-            <p class="text-[10px] sm:text-[11px] text-slate-400">Ranked by total contribution</p>
+            <p id="deptSub" class="text-[10px] sm:text-[11px] text-slate-400">Ranked by total count</p>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="deptSortSel" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-bold focus:outline-none">
+            <option value="total">Sort: Count</option><option value="share">Sort: Contribution %</option><option value="ach">Sort: Achievement %</option>
+          </select>
+          <button id="deptImgBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition">🖼 Image</button>
+          <button id="deptMsgBtn" type="button" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition">💬 Copy message</button>
         </div>
         <div id="deptRanking" class="space-y-3"></div>
       </div>
@@ -729,6 +718,11 @@
         <span class="col-span-5">Associate</span><span class="col-span-2">Code</span><span class="col-span-2 text-amber-300">Entered</span><span class="col-span-2" id="mgrValLabel">Qty</span>
       </div>
       <div id="mgrRows" class="space-y-2"></div>
+      <div id="mgrTotalRow" class="grid grid-cols-12 gap-2 items-center rounded-xl border border-emerald-600/60 bg-emerald-950/40 p-1.5">
+        <span class="col-span-7 pl-2 text-xs font-black text-emerald-300 tracking-wide">TOTAL</span>
+        <span id="mgrTotEntered" class="col-span-2 text-center text-sm font-black text-amber-300">0</span>
+        <span id="mgrTotQty" class="col-span-2 text-center text-sm font-black text-white">0</span>
+      </div>
       <p id="mgrError" class="hidden text-xs text-rose-400 font-semibold whitespace-pre-line"></p>
       <div class="flex gap-2">
         <button id="mgrAddRow" type="button" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 py-2.5 rounded-xl text-xs font-bold transition">+ Add Row</button>
@@ -799,6 +793,11 @@
     <!-- Audit Logs -->
     <div data-mgr-panel="logs" class="hidden relative bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
       <h2 class="font-extrabold text-base text-white">Real-Time Audit Logs (<span id="logCount">0</span>)</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="auditStaff" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold focus:outline-none"></select>
+        <input id="auditDate" type="date" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold focus:outline-none [color-scheme:dark]">
+        <button id="auditClear" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">Clear</button>
+      </div>
       <div id="auditLogs" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs"></div>
     </div>
   </section>
@@ -880,7 +879,7 @@
 
       <div class="space-y-2 border-t border-slate-800 pt-3">
         <h3 class="font-extrabold text-sm text-white">3. Upload many days at once</h3>
-        <p class="text-[10px] text-slate-400 leading-relaxed">Paste from Excel / the system report, or choose a CSV file. One day per line: <strong>date, quantity, sales value</strong><br>Example: <span class="font-mono text-emerald-300">04/11/2026 &nbsp;32 &nbsp;3576.25</span></p>
+        <p class="text-[10px] text-slate-400 leading-relaxed">Paste from Excel / the system report, or choose a CSV file. One day per line: <strong>date, quantity, sales value</strong></p>
         <textarea id="saleBulk" rows="5" placeholder="date &#9; quantity &#9; sales value (one day per line)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"></textarea>
         <div class="flex gap-2">
           <label class="flex-1 text-center cursor-pointer bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 py-2.5 rounded-xl text-xs font-bold transition">
@@ -1016,6 +1015,19 @@
 </div>
 
 <!-- Duplicate drive modal -->
+<div id="cfModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-4 shadow-2xl">
+    <div class="flex items-start gap-3">
+      <span id="cfIcon" class="text-2xl leading-none">⚠️</span>
+      <div class="min-w-0"><h3 id="cfTitle" class="font-extrabold text-base text-white"></h3><p id="cfMsg" class="text-xs text-slate-400 mt-0.5"></p></div>
+    </div>
+    <div id="cfRows" class="rounded-xl border border-slate-800 bg-slate-950 divide-y divide-slate-800 text-xs"></div>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="cfNo" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2.5 rounded-xl text-xs font-extrabold">Cancel</button>
+      <button id="cfYes" type="button" class="bg-rose-500 hover:bg-rose-400 text-white py-2.5 rounded-xl text-xs font-extrabold">Delete</button>
+    </div>
+  </div>
+</div>
 <div id="dupModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
   <div class="bg-slate-900 border border-rose-500/60 rounded-2xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
     <h3 id="dupTitle" class="font-extrabold text-white text-base">⚠ Duplicate Drive</h3>
@@ -1203,7 +1215,6 @@ const state = {
   pendingConfirm: null,
 
   // Party burst key
-  burstKey: 1,
 
   // Inspection modal target
   inspectedStaff: null
@@ -1351,7 +1362,7 @@ function renderPill() {
   else if (!sync.lastOk) { cls = "border-sky-500/60 text-sky-300 bg-sky-950/40"; dot = "bg-sky-400 animate-pulse"; txt = "Connecting…"; }
   else { cls = "border-emerald-500/60 text-emerald-300 bg-emerald-950/40"; dot = "bg-emerald-400 live-dot"; txt = "Live"; }
   if (el) {
-    el.className = `inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${cls}`;
+    el.className = `cursor-pointer inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${cls}`;
     el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${txt}`;
     el.title = sync.msg || "";
   }
@@ -1401,6 +1412,7 @@ async function processOutbox() {
         showNotice("Could not save", `One change could not be saved (<strong>${escapeHtml(res.error)}</strong>). Please enter it again.`);
         continue;
       }
+      sync.msg = res.error || "Could not reach the server";
       if (cur[0]) { cur[0].tries = tries; writeOutbox(cur); }                   // busy / offline: keep it and try again soon
       outFails++; outBackoff = Math.min(30000, outBackoff ? outBackoff * 2 : 2000);
       renderPill(); kickOutbox(outBackoff + Math.random() * 1000);
@@ -1534,6 +1546,7 @@ function applyEvents(evs) {                            // changes made by other 
 }
 async function fullSync() {
   const j = await api("getAll");
+  if (!j.ok && !j.local) sync.msg = j.error || "Server error"; else if (j.ok && !j.local) sync.msg = "";
   if (!j.ok || j.local) return false;
   applySnapshot(j);
   return true;
@@ -1542,7 +1555,8 @@ async function syncOnce() {
   if (!sync.epoch || sync.legacy) { const ok = await fullSync(); return { ok, changed: ok }; }
   const j = await api("poll", { epoch: sync.epoch, since: sync.seq });
   if (!j.ok) {
-    if (/Unknown action/i.test(j.error || "")) { sync.legacy = true; const ok = await fullSync(); return { ok, changed: ok }; }   // old Code.gs
+    sync.msg = j.error || "Server error";
+    if (/Unknown action/i.test(j.error || "")) { sync.legacy = true; sync.msg = ""; const ok = await fullSync(); return { ok, changed: ok }; }   // old Code.gs
     return { ok: false };
   }
   if (j.reset) { const ok = await fullSync(); return { ok, changed: ok }; }
@@ -1585,6 +1599,21 @@ function refreshAll() {
 function sheetNameFor(name, startDate) { return `${startDate.slice(0, 7)} ${name}`; }
 function driveKey(name, startDate) {
   return startDate.slice(0, 7) + "|" + name.toLowerCase().replace(/[^a-z0-9\u0d00-\u0d7f]/g, "");
+}
+function askConfirm(o) {                               // proper confirmation window: what is being changed + Cancel / Confirm
+  return new Promise(res => {
+    const m = document.getElementById("cfModal"), yes = document.getElementById("cfYes"), no = document.getElementById("cfNo");
+    document.getElementById("cfIcon").textContent = o.icon || "⚠️";
+    document.getElementById("cfTitle").textContent = o.title || "Please confirm";
+    document.getElementById("cfMsg").textContent = o.message || "";
+    document.getElementById("cfRows").innerHTML = (o.rows || []).map(r => `<div class="flex justify-between gap-3 px-3 py-2"><span class="text-slate-400 shrink-0">${escapeHtml(r[0])}</span><span class="text-white font-bold text-right break-words min-w-0">${escapeHtml(String(r[1]))}</span></div>`).join("");
+    document.getElementById("cfRows").classList.toggle("hidden", !(o.rows && o.rows.length));
+    yes.textContent = o.confirmText || "Delete"; yes.className = (o.danger === false ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-rose-500 hover:bg-rose-400 text-white") + " py-2.5 rounded-xl text-xs font-extrabold";
+    const done = v => { m.classList.add("hidden"); yes.onclick = no.onclick = null; m.onclick = null; document.removeEventListener("keydown", key); res(v); };
+    const key = e => { if (e.key === "Escape") done(false); };
+    yes.onclick = () => done(true); no.onclick = () => done(false); m.onclick = e => { if (e.target === m) done(false); };
+    document.addEventListener("keydown", key); m.classList.remove("hidden");
+  });
 }
 function showNotice(title, html) {
   document.getElementById("dupTitle").textContent = title;
@@ -1667,9 +1696,8 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.getElementById(`tab-${tab}`).classList.remove("hidden");
     if (tab === "reports" || tab === "ranking") {
       state.reportDate = TODAY_DATE;                       // Leaderboard / Ranking always open on today
-      state.topSig = "";                                   // replay the Top-N entrance animation
+      state.topSig = ""; { const sb = document.getElementById("storeBar"); if (sb) sb.style.width = "0%"; }   // replay the entrance animations
       renderReports();
-      if (tab === "reports") { state.burstKey++; fireParty(); }
     }
     if (tab === "manager") renderManager();
     if (tab === "sales") { renderSales(); fillSalesForms(); }
@@ -2091,9 +2119,12 @@ function computeReportsData() {
   });
 
   const k = state.topSortMode;
+  const mval = x => k === "pct" ? x.pct : k === "entries" ? x.entries : k === "avg" ? Math.round(x.avg) : x.achieved;
+  let rkc = 0, rkPrev = null;                              // 1, 2, 3, 3, 4 – people with the same count share a position
   const top5 = ranked.filter(s => s.achieved > 0)          // zero performers never appear
     .sort((a, b) => (b[k] - a[k]) || (b.achieved - a.achieved) || a.name.localeCompare(b.name))
-    .slice(0, state.topN);
+    .map(x => { const m = mval(x); if (m !== rkPrev) { rkc++; rkPrev = m; } return { ...x, rk: rkc }; })
+    .filter(x => x.rk <= state.topN);                      // Top 5 = the first 5 POSITIONS, however many people tie
   const lowDept = (state.lowestDept === "All" || dl.includes(state.lowestDept)) ? state.lowestDept : "All";
   const lowPool = rankedAll.filter(s => lowDept === "All" || s.dept === lowDept);
   const lowest5 = lowPool.filter(s => s.achieved > 0).sort((a, b) => a.achieved - b.achieved || a.name.localeCompare(b.name)).slice(0, state.lowN);
@@ -2174,6 +2205,9 @@ function renderReports() {
   const drive = data.drive;
   const unit = drive.unit;
   document.getElementById("storeTotalValue").textContent = qtU(unit, data.storeTotal, data.storeTarget) + (data.storeTarget > 0 ? ` (${Math.round(data.storeTotal / data.storeTarget * 100)}%)` : "");
+  { const sb = document.getElementById("storeBar"), sp = data.storeTarget > 0 ? Math.min(100, data.storeTotal / data.storeTarget * 100) : 0;
+    sb.parentElement.classList.toggle("hidden", !(data.storeTarget > 0));
+    requestAnimationFrame(() => requestAnimationFrame(() => { sb.style.width = sp.toFixed(1) + "%"; })); }
   const ow = document.getElementById("orphanWarn");
   ow.classList.toggle("hidden", !data.orphans.length);
   ow.innerHTML = data.orphans.length
@@ -2184,7 +2218,7 @@ function renderReports() {
   const ofb = document.getElementById("orphanFixBtn"); if (ofb) ofb.onclick = () => openLinkModal(data.orphans);
   document.getElementById("storeTotalLabel").textContent = `${drive.name} • ${state.reportDate === "span" ? "Entire span" : formatDisplayDate(state.reportDate)}`;
   document.getElementById("topSubtitle").textContent =
-    `${drive.name} • ${state.reportDept === "All" ? "All Depts" : state.reportDept}`;
+    `${drive.name} • ${state.reportDept === "All" ? "All Depts" : state.reportDept}` + (data.top5.length !== state.topN && data.top5.length ? ` • ${data.top5.length} associates` : "");
 
   const sortOpts = drive.type !== "Amount"
     ? [["achieved", drive.type === "Weight" ? "Weight (Kg)" : "Qty (Pcs)"], ["pct", "Goal %"], ["entries", "Entries"], ["avg", "Avg / entry"]]
@@ -2200,26 +2234,30 @@ function renderReports() {
   // Top 5
   const topList = document.getElementById("topList");
   const MEDAL = ["🥇", "🥈", "🥉"], BAR = ["#fbbf24,#f59e0b", "#e2e8f0,#94a3b8", "#fb923c,#c2410c"], DEF_BAR = "#34d399,#059669";
+  const ranks = data.top5.map(x => x.rk);
   const maxAch = Math.max(1, ...data.top5.map(x => x.achieved));
   const tsig = JSON.stringify(data.top5.map(x => [x.id, x.achieved, x.target])) + "|" + state.topN + "|" + state.topSortMode;
   const fresh = tsig !== state.topSig; state.topSig = tsig;
+  state.topShare = { rows: data.top5.map((x, i) => ({ rank: ranks[i], name: x.name, dept: x.dept, achieved: x.achieved, target: x.target, pct: x.pct, entries: x.entries })), drive, unit, n: state.topN, dept: state.reportDept, date: state.reportDate };
   const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+  const chipCls = pc => pc >= 100 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" : pc >= 50 ? "bg-amber-500/15 text-amber-300 border-amber-500/40" : "bg-rose-500/15 text-rose-300 border-rose-500/40";
   topList.innerHTML = data.top5.map((st, i) => {
-    const first = i === 0, pctW = st.target > 0 ? Math.min(100, st.pct) : Math.round(st.achieved / maxAch * 100), bar = BAR[i] || DEF_BAR;
-    const big = unit === "₹" ? "₹" + inr(st.achieved) : inr(st.achieved);
+    const rk = ranks[i], first = rk === 1, pctW = st.target > 0 ? Math.min(100, st.pct) : Math.round(st.achieved / maxAch * 100), bar = BAR[rk - 1] || DEF_BAR;
+    const big = unit === "₹" ? "₹" + inr(st.achieved) : inr(st.achieved), sub = state.topSortMode === "avg" ? `avg ${unit === "₹" ? "₹" : ""}${Math.round(st.avg)}/entry` : `${st.entries} entr${st.entries === 1 ? "y" : "ies"}`;
     return `
-      <div data-staffid="${st.id}" style="--i:${i}" class="top-row ${fresh ? "top-in" : ""} ${first ? "top-first" : ""} relative rounded-2xl border cursor-pointer transition p-2.5 sm:p-3 ${first ? "border-amber-400/70" : i < 3 ? "border-slate-600/70 bg-slate-950/90" : "border-slate-800 bg-slate-950/90"}">
+      <div data-staffid="${st.id}" style="--i:${i}" class="top-row ${fresh ? "top-in" : ""} ${first ? "top-first" : ""} relative rounded-2xl border cursor-pointer transition p-2.5 sm:p-3 ${first ? "border-amber-400/70" : rk <= 3 ? "border-slate-600/70 bg-slate-950/90" : "border-slate-800 bg-slate-950/90"}">
         ${first ? '<span class="top-crown">👑</span>' : ""}
-        <div class="flex items-center gap-2.5 sm:gap-3">
-          <div class="shrink-0 w-9 text-center">${i < 3 ? `<span class="top-medal text-2xl" style="--d:${i * 0.4}s">${MEDAL[i]}</span>` : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-800 text-emerald-300 text-xs font-extrabold items-center justify-center">${i + 1}</span>`}</div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="shrink-0 w-8 text-center">${rk <= 3 ? `<span class="top-medal text-2xl" style="--d:${i * 0.4}s">${MEDAL[rk - 1]}</span>` : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-800 text-emerald-300 text-xs font-extrabold items-center justify-center">${rk}</span>`}</div>
           <div class="top-av shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-xs font-black text-slate-950" style="background:linear-gradient(135deg,${bar.split(",")[0]},${bar.split(",")[1]})">${escapeHtml(initials(st.name))}</div>
           <div class="min-w-0 flex-1">
             <p class="text-[13px] font-extrabold text-white truncate">${escapeHtml(st.name)}</p>
-            <p class="text-[10px] text-slate-400"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${escapeHtml(st.dept)}</span> <span class="ml-1">${topSub(st)}</span></p>
+            <p class="text-[10px] text-slate-400 truncate"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${escapeHtml(st.dept)}</span> <span class="ml-1">${sub}</span></p>
           </div>
-          <div class="text-right shrink-0 leading-tight">
-            <p class="font-black font-mono ${first ? "text-amber-300 text-xl" : "text-emerald-300 text-lg"}"><span data-topn="${st.achieved}" data-pre="${unit === "₹" ? "₹" : ""}">${big}</span></p>
-            <p class="text-[10px] text-slate-400 font-semibold">${st.target > 0 ? "of " + (unit === "₹" ? "₹" + inr(st.target) : inr(st.target)) : "no target"}</p>
+          <div class="shrink-0 text-right leading-tight min-w-[64px]">
+            <p class="font-black font-mono ${first ? "text-amber-300 text-2xl" : "text-emerald-300 text-xl"}"><span data-topn="${st.achieved}" data-pre="${unit === "₹" ? "₹" : ""}">${big}</span></p>
+            ${st.target > 0 ? `<p class="mt-0.5"><span class="inline-block text-[12px] font-black px-1.5 py-px rounded-md border ${chipCls(st.pct)}">${st.pct}%</span></p>
+            <p class="text-[10px] text-slate-400 font-semibold mt-0.5">of ${unit === "₹" ? "₹" + inr(st.target) : inr(st.target)}</p>` : `<p class="text-[10px] text-slate-500 font-semibold mt-0.5">no target</p>`}
           </div>
         </div>
         <div class="top-track mt-2"><i data-w="${pctW}" style="width:${fresh ? 0 : pctW}%;background:linear-gradient(90deg,${bar})"></i></div>
@@ -2295,24 +2333,33 @@ function renderReports() {
 
   // Dept rankings
   const deptRanking = document.getElementById("deptRanking");
-  deptRanking.innerHTML = data.deptRankings.map((d, i) => `
+  const noDeptTgt = !data.deptRankings.some(d => d.deptTarget > 0), dsm = (state.deptSort === "ach" && noDeptTgt) ? "total" : (state.deptSort || "total"), sumTot = data.deptRankings.reduce((n, d) => n + d.total, 0);
+  const drs = data.deptRankings.map(d => ({ ...d, share: sumTot > 0 ? d.total / sumTot * 100 : 0, ach: d.deptTarget > 0 ? Math.round(d.total / d.deptTarget * 100) : 0 }));
+  const dm = d => dsm === "share" ? Math.round(d.share) : dsm === "ach" ? d.ach : d.total;
+  drs.sort((a, b) => dm(b) - dm(a) || b.total - a.total);
+  { let r = 0, pv = null; drs.forEach(d => { const m = dm(d); if (m !== pv) { r++; pv = m; } d.rk = r; }); }   // same value = same position
+  const dmax = Math.max(1, ...drs.map(d => dsm === "ach" ? Math.min(100, d.ach) : dm(d)));
+  document.getElementById("deptSortSel").value = state.deptSort || "total";
+  document.getElementById("deptSub").textContent = dsm === "share" ? "Ranked by contribution to the store total" : dsm === "ach" ? "Ranked by achievement against target" : (state.deptSort === "ach" && noDeptTgt) ? "No targets set for departments – ranked by count" : "Ranked by total count";
+  state.deptShare = { rows: drs, mode: dsm, drive, unit, date: state.reportDate, storeTotal: data.storeTotal, storeTarget: data.storeTarget, dept: state.reportDept };
+  deptRanking.innerHTML = drs.map(d => `
     <div data-deptrow="${escapeHtml(d.dept)}" class="space-y-1.5 cursor-pointer rounded-xl p-1.5 -m-1.5 hover:bg-slate-800/50 transition" title="Tap to see employees">
       <div class="flex items-center justify-between text-xs gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-extrabold shrink-0 ${i === 0 ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"}">${i + 1}</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center text-[12px] font-extrabold shrink-0 ${d.rk === 1 ? "bg-emerald-500 text-slate-950" : d.rk === 2 ? "bg-slate-300 text-slate-900" : d.rk === 3 ? "bg-orange-400 text-slate-950" : "bg-slate-800 text-slate-300"}">${d.rk}</span>
           <span class="font-bold text-white truncate">${escapeHtml(d.dept)}</span>
           <span class="text-[11px] text-slate-400 whitespace-nowrap">(${d.staffCount})</span>
         </div>
-        <span class="font-extrabold text-emerald-400 whitespace-nowrap text-right">
-          ${qtU(unit, d.total, d.deptTarget)}
-          ${d.deptTarget > 0 ? `<span class="text-slate-500 font-normal">(${d.pct}%)</span>` : ""}
+        <span class="text-right leading-tight shrink-0">
+          <span class="block font-extrabold text-sm font-mono ${dsm === "total" ? "text-emerald-300" : "text-white"}">${qtU(unit, d.total, d.deptTarget)}</span>
+          <span class="block mt-0.5"><span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "share" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">Share ${Math.round(d.share)}%</span> <span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "ach" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">${d.deptTarget > 0 ? "Ach " + d.ach + "%" : "no target"}</span></span>
         </span>
       </div>
       <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden">
-        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-500" style="width: ${d.deptTarget > 0 ? d.pct : Math.round(d.total / Math.max(1, data.deptRankings[0].total) * 100)}%"></div>
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-700" style="width: ${Math.round((dsm === "ach" ? Math.min(100, d.ach) : dm(d)) / dmax * 100)}%"></div>
       </div>
     </div>
-  `).join("");
+  `).join("") || `<p class="text-xs text-slate-500 text-center py-4">No sales logged yet</p>`;
 
   deptRanking.querySelectorAll("[data-deptrow]").forEach(el => el.addEventListener("click", () => openDeptModal(el.dataset.deptrow)));
 
@@ -2503,54 +2550,6 @@ document.getElementById("waBtn").addEventListener("click", () => {
   const text = document.getElementById("trackerPre").textContent;
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
 });
-
-document.getElementById("partyPopBtn").addEventListener("click", () => {
-  state.burstKey++;
-  fireParty();
-});
-
-function fireParty() {
-  const layer = document.getElementById("partyLayer");
-  const particles = [
-    { tx: "-48px", ty: "-190px", drift: "-18px", fall: "145px", rot: "-145deg", delay: "0ms", type: "ribbon", color: "bg-amber-400" },
-    { tx: "-85px", ty: "-235px", drift: "16px", fall: "175px", rot: "165deg", delay: "20ms", type: "dot", color: "bg-emerald-400" },
-    { tx: "-130px", ty: "-215px", drift: "-22px", fall: "160px", rot: "-195deg", delay: "35ms", type: "ribbon", color: "bg-rose-400" },
-    { tx: "-175px", ty: "-250px", drift: "18px", fall: "185px", rot: "215deg", delay: "10ms", type: "star", color: "#FBBF24" },
-    { tx: "-220px", ty: "-205px", drift: "-14px", fall: "150px", rot: "-155deg", delay: "50ms", type: "ribbon", color: "bg-sky-400" },
-    { tx: "-265px", ty: "-230px", drift: "20px", fall: "170px", rot: "180deg", delay: "30ms", type: "dot", color: "bg-fuchsia-400" },
-    { tx: "-310px", ty: "-195px", drift: "-16px", fall: "145px", rot: "-170deg", delay: "65ms", type: "ribbon", color: "bg-yellow-300" },
-    { tx: "-65px", ty: "-150px", drift: "-15px", fall: "115px", rot: "135deg", delay: "55ms", type: "ribbon", color: "bg-cyan-300" },
-    { tx: "-115px", ty: "-175px", drift: "18px", fall: "135px", rot: "-165deg", delay: "15ms", type: "star", color: "#34D399" },
-    { tx: "-160px", ty: "-160px", drift: "-20px", fall: "125px", rot: "200deg", delay: "70ms", type: "ribbon", color: "bg-emerald-300" },
-    { tx: "-205px", ty: "-175px", drift: "14px", fall: "140px", rot: "-140deg", delay: "40ms", type: "dot", color: "bg-orange-400" },
-    { tx: "-250px", ty: "-155px", drift: "-14px", fall: "120px", rot: "160deg", delay: "80ms", type: "ribbon", color: "bg-violet-400" },
-    { tx: "-295px", ty: "-170px", drift: "16px", fall: "135px", rot: "-185deg", delay: "25ms", type: "star", color: "#F472B6" },
-    { tx: "-38px", ty: "-220px", drift: "12px", fall: "165px", rot: "-180deg", delay: "30ms", type: "dot", color: "bg-lime-300" },
-    { tx: "-145px", ty: "-265px", drift: "-16px", fall: "190px", rot: "225deg", delay: "5ms", type: "ribbon", color: "bg-pink-400" },
-    { tx: "-195px", ty: "-270px", drift: "22px", fall: "195px", rot: "-205deg", delay: "45ms", type: "star", color: "#38BDF8" }
-  ];
-
-  let content = "";
-  content += `<div class="animate-popper-cannon absolute bottom-2.5 right-3">
-    <svg viewBox="0 0 36 36" fill="none" class="w-8 h-8"><path d="M5 31L12.5 11.5L24.5 23.5L5 31Z" fill="#F59E0B" stroke="#FDE68A" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 22L16 29.5" stroke="#B45309" stroke-width="2" stroke-linecap="round"/><path d="M11 15.5L20.5 25" stroke="#D97706" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="8" r="2" fill="#34D399"/><circle cx="29" cy="14" r="2" fill="#F43F5E"/><circle cx="28" cy="6" r="1.5" fill="#38BDF8"/></svg>
-  </div>`;
-
-  particles.forEach(p => {
-    const style = `--tx:${p.tx};--ty:${p.ty};--drift:${p.drift};--fall:${p.fall};--rot:${p.rot};--delay:${p.delay};`;
-    let inner;
-    if (p.type === "star") {
-      inner = `<svg viewBox="0 0 24 24" fill="${p.color}" class="w-3.5 h-3.5"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg>`;
-    } else if (p.type === "dot") {
-      inner = `<span class="block w-2.5 h-2.5 rounded-full ${p.color}"></span>`;
-    } else {
-      inner = `<span class="block w-2 h-4 rounded-sm ${p.color}"></span>`;
-    }
-    content += `<span class="animate-party-confetti absolute bottom-5 right-6" style="${style}">${inner}</span>`;
-  });
-
-  layer.innerHTML = content;
-  setTimeout(() => { layer.innerHTML = ""; }, 2500);
-}
 
 /* ======================================================================
    STAFF MODAL
@@ -3104,9 +3103,9 @@ function renderStaffList() {
     </div>
   `).join("");
   wrap.querySelectorAll("[data-del-staff]").forEach(b => {
-    b.addEventListener("click", () => {
+    b.addEventListener("click", async () => {
       const s = state.staffList.find(x => x.id === b.dataset.delStaff); if (!s) return;
-      if (!confirm(`Remove ${s.name} from the active staff list?\n\nTheir past counts stay in the reports. You can restore them later.`)) return;
+      if (!await askConfirm({ icon: "👤", title: "Remove associate?", message: "Their past counts stay in the reports. You can restore them later.", rows: [["Name", s.name], ["Code", s.code || s.id], ["Department", s.dept]], confirmText: "Remove" })) return;
       const left = { ...s, active: false };
       state.staffList = state.staffList.filter(x => x.id !== s.id); state.staffLeft.push(left);
       api("saveStaff", { staff: staffPayload(left) });
@@ -3189,9 +3188,15 @@ document.getElementById("editStaffForm").addEventListener("submit", e => {
 });
 
 function renderAuditLogs() {
-  const wrap = document.getElementById("auditLogs");
-  document.getElementById("logCount").textContent = state.entries.length;
-  wrap.innerHTML = state.entries.slice(0, 100).map(log => {
+  const wrap = document.getElementById("auditLogs"), sel = document.getElementById("auditStaff"), di = document.getElementById("auditDate");
+  const names = new Map(); state.entries.forEach(e => { if (!names.has(e.staffId)) names.set(e.staffId, e.staffName || e.staffId); });
+  const html = `<option value="">All associates</option>` + [...names].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([id, n]) => `<option value="${escapeHtml(String(id))}">${escapeHtml(String(n))}</option>`).join("");
+  if (sel.dataset.h !== html) { const keep = sel.value; sel.innerHTML = html; sel.dataset.h = html; sel.value = [...sel.options].some(o => o.value === keep) ? keep : ""; }
+  const fs = sel.value, fd = di.value;
+  const list = state.entries.filter(e => (!fs || String(e.staffId) === fs) && (!fd || e.date === fd));
+  const shown = list.slice(0, (fs || fd) ? 300 : 100);
+  document.getElementById("logCount").textContent = (fs || fd) ? `${list.length} of ${state.entries.length}` : state.entries.length;
+  wrap.innerHTML = shown.map(log => {
     const d = state.drives.find(dr => dr.id === log.driveId);
     return `<div class="flex flex-wrap justify-between items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
       <div class="min-w-0">
@@ -3203,16 +3208,20 @@ function renderAuditLogs() {
       <span class="text-[11px] text-slate-500 whitespace-nowrap">${formatShortDate(log.date)} • ${escapeHtml(String(log.timestamp))}
         <button data-del-entry="${log.id}" data-drive="${log.driveId}" class="ml-2 text-rose-400 hover:text-rose-300 font-bold" title="Delete entry">✕</button></span>
     </div>`;
-  }).join("");
-  wrap.querySelectorAll("[data-del-entry]").forEach(b => b.addEventListener("click", () => {
-    if (!confirm("Delete this entry?")) return;
-    const id = Number(b.dataset.delEntry);
-    api("deleteEntry", { driveId: Number(b.dataset.drive), id });
+  }).join("") || `<p class="text-slate-500 text-center py-4">No entries for this selection</p>`;
+  wrap.querySelectorAll("[data-del-entry]").forEach(b => b.addEventListener("click", async () => {
+    const id = Number(b.dataset.delEntry), log = state.entries.find(e => e.id === id); if (!log) return;
+    const d = state.drives.find(dr => dr.id === log.driveId);
+    if (!await askConfirm({ icon: "🗑", title: "Delete this entry?", message: "The count is removed from the reports for everyone.", rows: [["Associate", log.staffName], ["Count", formatValue(d?.unit || "", log.value)], ["Department", log.targetDept || log.staffDept || "–"], ["Drive", d?.name || "Drive"], ["Date & time", `${formatDisplayDate(log.date)} • ${log.timestamp}`]], confirmText: "Delete entry" })) return;
+    api("deleteEntry", { driveId: log.driveId, id });
     state.entries = state.entries.filter(e => e.id !== id);
     renderAuditLogs();
     if (state.activeTab === "manager") renderDashboard();
   }));
 }
+document.getElementById("auditStaff").addEventListener("change", renderAuditLogs);
+document.getElementById("auditDate").addEventListener("change", renderAuditLogs);
+document.getElementById("auditClear").addEventListener("click", () => { document.getElementById("auditStaff").value = ""; document.getElementById("auditDate").value = ""; renderAuditLogs(); });
 
 /* ======================================================================
    FORM HANDLERS
@@ -3227,7 +3236,7 @@ document.getElementById("addDriveForm").addEventListener("submit", async e => {
   const startDate = fd.get("startDate") || TODAY_DATE;
   const endDate = fd.get("endDate") || getDateOffset(startDate, 30);
   if (!name || !target) return;
-  if (endDate < startDate) { alert("End date is before start date"); return; }
+  if (endDate < startDate) { showNotice("Check the dates", "The end date is before the start date."); return; }
   if (!newDriveDepts.size) { showNotice("Select sections", "Pick at least one section for this drive."); return; }
   const dup = state.drives.find(d => driveKey(d.name, d.startDate) === driveKey(name, startDate));
   if (dup) return showDuplicate(dup);
@@ -3243,7 +3252,7 @@ document.getElementById("addDriveForm").addEventListener("submit", async e => {
   if (!r.ok) {                                   // rollback
     state.drives = state.drives.filter(d => d.id !== drive.id);
     renderDrivesList(); renderDashboard(); renderEntryDriveSelect();
-    if (r.error === "DUPLICATE") showDuplicate(r.existing); else alert("Could not create drive: " + r.error);
+    if (r.error === "DUPLICATE") showDuplicate(r.existing); else showNotice("Could not create drive", escapeHtml(String(r.error)));
   }
 });
 
@@ -3266,7 +3275,7 @@ document.getElementById("addStaffForm").addEventListener("submit", e => {
 /* ======================================================================
    MANAGER LOCK
    ====================================================================== */
-const MANAGER_CODE = "2255";
+const MANAGER_CODE = "0000";
 let managerUnlocked = false;
 try { managerUnlocked = sessionStorage.getItem("smartdrive_mgr") === "1"; } catch (_) {}
 function openLock() {
@@ -3307,7 +3316,20 @@ function mgrShowEntered() {                            // what each associate al
     if (b) { b.textContent = o ? Math.round(o.v) : "–"; b.className = "mgr-had col-span-2 text-center text-xs font-extrabold " + (o ? "text-amber-300" : "text-slate-600"); b.title = o ? `${o.n} ${o.n === 1 ? "entry" : "entries"} on ${formatDisplayDate(date)}` : ""; }
     r.classList.toggle("border-amber-500/60", !!o); r.classList.toggle("border-slate-800", !o && !r.classList.contains("border-rose-500"));
   });
+  mgrTotals(m);
 }
+function mgrTotals(m) {                                // totals under the table: already entered, and what is being typed now
+  if (!m) { m = {}; const drive = mgrDrive(), date = document.getElementById("mgrDate").value || TODAY_DATE; if (drive) state.entries.forEach(e => { if (e.driveId === drive.id && e.date === date) { const o = m[e.staffId] || (m[e.staffId] = { v: 0, n: 0 }); o.v += Number(e.value) || 0; o.n++; } }); }
+  const seen = new Set(); let had = 0, qty = 0;
+  document.querySelectorAll("#mgrRows .mgr-row").forEach(r => {
+    const id = r.querySelector(".mgr-name").value;
+    if (id && m[id] && !seen.has(id)) { seen.add(id); had += m[id].v; }
+    qty += Math.round(Number(r.querySelector(".mgr-val").value) || 0);
+  });
+  const a = document.getElementById("mgrTotEntered"), b = document.getElementById("mgrTotQty");
+  if (a) a.textContent = inr(Math.round(had)); if (b) b.textContent = inr(qty);
+}
+document.getElementById("mgrRows").addEventListener("input", () => mgrTotals());
 function mgrDrive() { return state.drives.find(d => d.id === Number(document.getElementById("mgrDrive").value)); }
 function refreshMgrEntry() {
   const sel = document.getElementById("mgrDrive"), prev = sel.value;
@@ -3391,11 +3413,8 @@ function addMgrFixedRow(st, isAmt) {
     <select class="mgr-name col-span-5 ${f} min-w-0 px-1.5" data-fixed="1" disabled style="opacity:1"><option value="${escapeHtml(st.id)}">${escapeHtml(st.name)}</option></select>
     <input class="mgr-code col-span-2 ${f} px-1 text-[11px] min-w-0 text-emerald-300 font-bold" type="text" readonly tabindex="-1" value="${escapeHtml(st.code || st.id)}" />
     <div class="mgr-had col-span-2 text-center text-xs font-extrabold text-slate-600">–</div>
-    <input class="mgr-val col-span-2 ${f} px-1.5 min-w-0" type="number" inputmode="numeric" step="1" min="0" placeholder="${isAmt ? "Price" : drive.type === "Weight" ? "Kg" : "Qty"}" />
-    <button type="button" class="mgr-del col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm" title="Remove">✕</button>`;
-  d.querySelector(".mgr-del").addEventListener("click", () => {
-    if (document.querySelectorAll("#mgrRows .mgr-row").length > 1) d.remove(); else resetMgrRows();
-  });
+    <input class="mgr-val col-span-3 ${f} px-1.5 min-w-0" type="number" inputmode="numeric" step="1" min="0" placeholder="${isAmt ? "Price" : drive.type === "Weight" ? "Kg" : "Qty"}" />
+`;
   document.getElementById("mgrRows").appendChild(d);
 }
 function resetMgrRows() {
@@ -3474,9 +3493,9 @@ document.getElementById("mgrAddRow").addEventListener("click", addMgrRow);
 document.getElementById("mgrSubmit").addEventListener("click", submitMgrEntries);
 document.getElementById("mgrDate").addEventListener("change", mgrShowEntered);
 document.getElementById("mgrDrive").addEventListener("change", () => { refreshMgrEntry(); mgrDeptPrev = document.getElementById("mgrDept").value; resetMgrRows(); });
-document.getElementById("mgrDept").addEventListener("change", e => {
-  const filled = [...document.querySelectorAll("#mgrRows .mgr-val")].some(i => i.value);
-  if (filled && !confirm("Discard the values already entered and switch the list?")) { e.target.value = mgrDeptPrev; return; }
+document.getElementById("mgrDept").addEventListener("change", async e => {
+  const filled = [...document.querySelectorAll("#mgrRows .mgr-val")].filter(i => i.value).length;
+  if (filled && !await askConfirm({ icon: "📋", title: "Switch the list?", message: "The counts you already typed will be discarded.", rows: [["Counts typed", filled]], confirmText: "Discard & switch" })) { e.target.value = mgrDeptPrev; return; }
   mgrDeptPrev = mgrDeptChoice = e.target.value;
   resetMgrRows();
 });
@@ -3891,12 +3910,12 @@ document.getElementById("saveBulkBtn").addEventListener("click", () => {
   const q = rows.reduce((n, x) => n + x.qty, 0), v = rows.reduce((n, x) => n + x.value, 0);
   saleMsg(`Saved ${rows.length} day${rows.length === 1 ? "" : "s"} • ${inr(q)} units • ₹${inr(v, 2)}.`, true);
 });
-document.getElementById("salesDash").addEventListener("click", e => {
+document.getElementById("salesDash").addEventListener("click", async e => {
   if (!managerUnlocked) return;
   const del = e.target.closest("[data-saledel]");
   if (del) {
     const rec = state.sales.find(s => s.id === del.dataset.saledel); if (!rec) return;
-    if (!confirm(`Delete the sales of ${formatDisplayDate(rec.date)}?`)) return;
+    if (!await askConfirm({ icon: "🗑", title: "Delete this day's sales?", message: "This removes the uploaded system sales for that day.", rows: [["Date", formatDisplayDate(rec.date)], ["Quantity", inr(rec.qty)], ["Sales value", "₹" + inr(rec.value, 2)]], confirmText: "Delete" })) return;
     state.sales = state.sales.filter(s => s.id !== rec.id);
     api("deleteSale", { id: rec.id }); renderSales(); return;
   }
@@ -4321,20 +4340,20 @@ function cdTickLive() {
     rockets.push({ x, y: H, vx: R(-26, 26), vy: -Math.sqrt(2 * 240 * (H - ty)), ty, c: COLS[(Math.random() * COLS.length) | 0], trail: [] });
   }
   function burst(x, y, c) {
-    const kind = Math.random(), n = kind < .4 ? 70 : kind < .7 ? 54 : 46, c2 = COLS[(Math.random() * COLS.length) | 0];
+    const kind = Math.random(), n = kind < .4 ? 40 : kind < .7 ? 30 : 26, c2 = COLS[(Math.random() * COLS.length) | 0];
     flashes.push({ x, y, life: 1, c });
     for (let i = 0; i < n; i++) {
       const a = Math.PI * 2 * i / n + R(-.05, .05), sp = kind < .4 ? R(40, 190) : kind < .7 ? R(150, 175) : R(60, 120);
       parts.push({ x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, dec: kind >= .7 ? R(.32, .5) : R(.55, 1.0), c: kind >= .4 && kind < .7 && i % 2 ? c2 : c, w: kind >= .7 ? 1.4 : 1.8, g: kind >= .7 ? 150 : 95 });
     }
-    if (parts.length > 700) parts.splice(0, parts.length - 700);
+    if (parts.length > 160) parts.splice(0, parts.length - 160);
   }
   function active() { return state.activeTab === "reports" && !document.hidden; }
   function frame(now) {
     if (!active()) { running = false; g.clearRect(0, 0, W, H); rockets = []; parts = []; flashes = []; return; }
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; t += dt;
     if (!W || !H) size();
-    if (t > next) { launch(); if (Math.random() < .35) setTimeout(launch, 180); next = t + R(.5, 1.2); }
+    if (t > next) { launch(); next = t + R(1.8, 3.2); }
     g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.24)"; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = "lighter"; g.lineCap = "round";
     rockets = rockets.filter(r => {
@@ -4360,6 +4379,119 @@ function cdTickLive() {
   window.addEventListener("resize", () => { if (running) size(); });
   document.addEventListener("visibilitychange", start);
 })();
+
+/* ---------- Top performers as an image (copy to clipboard) ---------- */
+function drawTopImage() {
+  const d = state.topShare; if (!d || !d.rows.length) return null;
+  const n = d.rows.length, W = 900, rowH = 112, H = 190 + n * rowH + 70, S = 2, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
+  const g = cv.getContext("2d"); g.scale(S, S);
+  const F = `"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`, EMO = `"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`, unit = d.unit;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const T = (t, x, y, size, color, weight = "700", align = "left", maxW = 0) => { let z = size; g.font = `${weight} ${z}px ${F}`; if (maxW) while (g.measureText(t).width > maxW && z > 9) { z--; g.font = `${weight} ${z}px ${F}`; } g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle"; g.fillText(String(t), x, y); };
+  const E = (ch, x, y, size) => { g.font = `${size}px ${EMO}`; g.fillStyle = "#000"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, x, y); };
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#111c33"); bg.addColorStop(1, "#070d1a"); rr(0, 0, W, H, 34); g.fillStyle = bg; g.fill();
+  rr(4, 4, W - 8, H - 8, 30); g.strokeStyle = "#fbbf24"; g.lineWidth = 6; g.stroke();
+  E("🏆", 70, 76, 62); T(`Top ${d.n} Performers`, 120, 62, 44, "#fbbf24", "900"); T(`${d.drive.name} • ${d.dept === "All" ? "All Depts" : d.dept} • ${d.date === "span" ? "Entire span" : formatDisplayDate(d.date)}`, 120, 104, 22, "#94a3b8", "600", "left", 740);
+  g.strokeStyle = "rgba(148,163,184,.25)"; g.lineWidth = 2; g.beginPath(); g.moveTo(34, 140); g.lineTo(W - 34, 140); g.stroke();
+  const MED = ["🥇", "🥈", "🥉"], BAR = [["#fbbf24", "#f59e0b"], ["#e2e8f0", "#94a3b8"], ["#fb923c", "#c2410c"]], DEF = ["#34d399", "#059669"];
+  const maxA = Math.max(1, ...d.rows.map(r => r.achieved));
+  d.rows.forEach((r, i) => {
+    const y = 158 + i * rowH, col = BAR[r.rank - 1] || DEF, first = r.rank === 1;
+    rr(30, y, W - 60, rowH - 12, 22); g.fillStyle = first ? "rgba(120,53,15,.45)" : "rgba(2,6,23,.85)"; g.fill(); g.strokeStyle = first ? "rgba(251,191,36,.75)" : "rgba(100,116,139,.4)"; g.lineWidth = 2; g.stroke();
+    if (r.rank <= 3) E(MED[r.rank - 1], 74, y + 44, 44); else { g.fillStyle = "#1e293b"; g.beginPath(); g.arc(74, y + 44, 20, 0, 7); g.fill(); T(r.rank, 74, y + 44, 22, "#6ee7b7", "900", "center"); }
+    const ag = g.createLinearGradient(110, y + 14, 170, y + 74); ag.addColorStop(0, col[0]); ag.addColorStop(1, col[1]); g.fillStyle = ag; g.beginPath(); g.arc(142, y + 44, 30, 0, 7); g.fill();
+    T(String(r.name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase(), 142, y + 45, 22, "#0f172a", "900", "center");
+    T(r.name, 190, y + 32, 28, "#fff", "800", "left", 330);
+    g.font = `700 17px ${F}`; const dw = g.measureText(r.dept).width + 20; rr(190, y + 52, dw, 26, 7); g.fillStyle = "#1e293b"; g.fill(); T(r.dept, 200, y + 66, 17, "#cbd5e1", "700");
+    T(`${r.entries} entr${r.entries === 1 ? "y" : "ies"}`, 190 + dw + 12, y + 66, 17, "#94a3b8", "600");
+    const big = unit === "₹" ? "₹" + inr(r.achieved) : inr(r.achieved);
+    T(big, W - 62, y + 30, first ? 44 : 38, first ? "#fcd34d" : "#6ee7b7", "900", "right");
+    if (r.target > 0) {
+      const pc = r.pct + "%"; g.font = `900 20px ${F}`; const pw = g.measureText(pc).width + 18, ok = r.pct >= 100;
+      rr(W - 62 - pw, y + 54, pw, 28, 8); g.fillStyle = ok ? "rgba(16,185,129,.25)" : r.pct >= 50 ? "rgba(245,158,11,.22)" : "rgba(244,63,94,.22)"; g.fill();
+      T(pc, W - 62 - pw / 2, y + 68, 20, ok ? "#6ee7b7" : r.pct >= 50 ? "#fcd34d" : "#fda4af", "900", "center");
+      T(`of ${unit === "₹" ? "₹" + inr(r.target) : inr(r.target)}`, W - 62 - pw - 12, y + 68, 18, "#94a3b8", "700", "right");
+    } else T("no target", W - 62, y + 68, 18, "#64748b", "700", "right");
+    const pw2 = r.target > 0 ? Math.min(100, r.pct) : Math.round(r.achieved / maxA * 100), bx = 190, bw = W - 60 - 160 + 30;
+    rr(bx, y + 86 - 4, W - 62 - bx, 8, 4); g.fillStyle = "rgba(148,163,184,.2)"; g.fill();
+    if (pw2 > 0) { const bwid = Math.max(8, (W - 62 - bx) * pw2 / 100), gr = g.createLinearGradient(bx, 0, bx + bwid, 0); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); rr(bx, y + 82, bwid, 8, 4); g.fillStyle = gr; g.fill(); }
+    if (first) E("👑", 52, y + 8, 30);
+  });
+  T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, H - 38, 18, "#64748b", "600", "center");
+  return cv;
+}
+document.getElementById("topCopyBtn").addEventListener("click", async () => {
+  const cv = drawTopImage(); if (!cv) { showNotice("Nothing to copy", "There are no top performers to show yet."); return; }
+  const b = await new Promise(res => cv.toBlob(res, "image/png")), name = `Top${state.topShare.n}_${(state.topShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`;
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); flashBtn("topCopyBtn", "✓ Copied"); }
+  catch (_) {
+    try { const f = new File([b], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Top performers" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    downloadBlob(b, name); showNotice("Image downloaded", "This browser did not allow copying, so the image was saved. Attach it in WhatsApp from your gallery.");
+  }
+});
+
+
+/* ---------- Department ranking: sort, share as image, copy message ---------- */
+document.getElementById("deptSortSel").addEventListener("change", e => { state.deptSort = e.target.value; renderReports(); });
+function deptValTxt(unit, v) { return unit === "₹" ? "₹" + inr(v) : inr(v) + (unit ? " " + unit : ""); }
+function deptDateTxt(d) { return d.date === "span" ? "Entire span" : formatDisplayDate(d.date); }
+function drawDeptImage() {
+  const d = state.deptShare; if (!d || !d.rows.length) return null;
+  const n = d.rows.length, W = 900, rowH = 118, H = 200 + n * rowH + 110, S = 2, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
+  const g = cv.getContext("2d"); g.scale(S, S);
+  const F = `"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`, EMO = `"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const T = (t, x, y, size, color, weight = "700", align = "left", maxW = 0) => { let z = size; g.font = `${weight} ${z}px ${F}`; if (maxW) while (g.measureText(t).width > maxW && z > 9) { z--; g.font = `${weight} ${z}px ${F}`; } g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle"; g.fillText(String(t), x, y); };
+  const E = (ch, x, y, size) => { g.font = `${size}px ${EMO}`; g.fillStyle = "#000"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, x, y); };
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0f2a2a"); bg.addColorStop(1, "#06121a"); rr(0, 0, W, H, 34); g.fillStyle = bg; g.fill();
+  rr(4, 4, W - 8, H - 8, 30); g.strokeStyle = "#34d399"; g.lineWidth = 6; g.stroke();
+  const modeTxt = d.mode === "share" ? "by contribution %" : d.mode === "ach" ? "by achievement %" : "by count";
+  E("🏬", 70, 76, 58); T("Department Ranking", 120, 60, 42, "#6ee7b7", "900"); T(`${d.drive.name} • ${deptDateTxt(d)} • ${modeTxt}`, 120, 106, 22, "#94a3b8", "600", "left", 740);
+  g.strokeStyle = "rgba(148,163,184,.25)"; g.lineWidth = 2; g.beginPath(); g.moveTo(34, 146); g.lineTo(W - 34, 146); g.stroke();
+  const MED = ["🥇", "🥈", "🥉"], BAR = [["#fbbf24", "#f59e0b"], ["#e2e8f0", "#94a3b8"], ["#fb923c", "#c2410c"]], DEF = ["#34d399", "#059669"];
+  const dm = r => d.mode === "ach" ? Math.min(100, r.ach) : d.mode === "share" ? Math.round(r.share) : r.total, mx = Math.max(1, ...d.rows.map(dm));
+  d.rows.forEach((r, i) => {
+    const y = 170 + i * rowH, first = r.rk === 1, bar = BAR[r.rk - 1] || DEF;
+    rr(30, y, W - 60, rowH - 14, 24); g.fillStyle = first ? "#183a2f" : "#071019"; g.fill(); g.strokeStyle = first ? "rgba(52,211,153,.8)" : "rgba(51,65,85,.9)"; g.lineWidth = 2; g.stroke();
+    if (r.rk <= 3) E(MED[r.rk - 1], 82, y + 40, 46); else { rr(58, y + 18, 48, 48, 24); g.fillStyle = "#1e293b"; g.fill(); T(r.rk, 82, y + 43, 26, "#6ee7b7", "900", "center"); }
+    T(r.dept, 130, y + 34, 32, "#fff", "800", "left", 400); T(`${r.staffCount} associates`, 130, y + 68, 19, "#94a3b8", "600");
+    T(d.unit === "₹" ? "₹" + inr(r.total) : inr(r.total), W - 62, y + 32, 38, d.mode === "total" ? "#6ee7b7" : "#fff", "900", "right", 300);
+    const sh = `Share ${Math.round(r.share)}%`, ac = r.deptTarget > 0 ? `Ach ${r.ach}%` : "no target";
+    g.font = `800 20px ${F}`; const w2 = g.measureText(ac).width + 22, w1 = g.measureText(sh).width + 22;
+    [[ac, W - 62 - w2, w2, d.mode === "ach"], [sh, W - 62 - w2 - 10 - w1, w1, d.mode === "share"]].forEach(c => { rr(c[1], y + 52, c[2], 30, 9); g.fillStyle = c[3] ? "rgba(52,211,153,.28)" : "#1e293b"; g.fill(); if (c[3]) { g.strokeStyle = "#34d399"; g.lineWidth = 2; g.stroke(); } T(c[0], c[1] + c[2] / 2, y + 68, 20, c[3] ? "#a7f3d0" : "#cbd5e1", "800", "center"); });
+    rr(130, y + 88, W - 192, 10, 5); g.fillStyle = "rgba(148,163,184,.2)"; g.fill();
+    const bw = Math.max(10, (W - 192) * dm(r) / mx), gr = g.createLinearGradient(130, 0, 130 + bw, 0); gr.addColorStop(0, bar[0]); gr.addColorStop(1, bar[1]); rr(130, y + 88, bw, 10, 5); g.fillStyle = gr; g.fill();
+  });
+  const fy = 170 + n * rowH + 6;
+  T(`Store total: ${deptValTxt(d.unit, d.storeTotal)}${d.storeTarget > 0 ? ` of ${deptValTxt(d.unit, d.storeTarget)} (${Math.round(d.storeTotal / d.storeTarget * 100)}%)` : ""}`, W / 2, fy + 22, 26, "#fde68a", "800", "center", W - 80);
+  T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, fy + 66, 20, "#64748b", "600", "center");
+  return cv;
+}
+function deptMessage() {
+  const d = state.deptShare; if (!d || !d.rows.length) return "";
+  const MED = ["🥇", "🥈", "🥉"], modeTxt = d.mode === "share" ? "Contribution %" : d.mode === "ach" ? "Achievement %" : "Count";
+  const lines = [`🏬 *${d.drive.name} – Department Ranking*`, `📅 ${deptDateTxt(d)} • sorted by ${modeTxt}`, ""];
+  d.rows.forEach(r => lines.push(`${r.rk <= 3 ? MED[r.rk - 1] : r.rk + "."} *${r.dept}* – ${deptValTxt(d.unit, r.total)}${r.deptTarget > 0 ? " / " + deptValTxt(d.unit, r.deptTarget) : ""} | Share ${Math.round(r.share)}%${r.deptTarget > 0 ? " | Ach " + r.ach + "%" : ""}`));
+  lines.push("", `🏪 *Store total:* ${deptValTxt(d.unit, d.storeTotal)}${d.storeTarget > 0 ? " / " + deptValTxt(d.unit, d.storeTarget) + " (" + Math.round(d.storeTotal / d.storeTarget * 100) + "%)" : ""}`);
+  const lead = d.rows[0], same = d.rows.filter(r => r.rk === 1).map(r => r.dept).join(" & ");
+  lines.push(`🔥 Leading: *${same}*${d.rows.length > 1 && d.mode === "total" ? " – keep pushing, every piece counts!" : ""}`);
+  return lines.join("\n");
+}
+document.getElementById("deptImgBtn").addEventListener("click", async () => {
+  const cv = drawDeptImage(); if (!cv) { showNotice("Nothing to share", "No department has any count yet."); return; }
+  const b = await new Promise(res => cv.toBlob(res, "image/png")), name = `DeptRanking_${(state.deptShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`;
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); flashBtn("deptImgBtn", "✓ Copied"); }
+  catch (_) {
+    try { const f = new File([b], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Department ranking" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    downloadBlob(b, name); showNotice("Image downloaded", "This browser did not allow copying, so the image was saved. Attach it in WhatsApp from your gallery.");
+  }
+});
+document.getElementById("deptMsgBtn").addEventListener("click", async () => {
+  const t = deptMessage(); if (!t) { showNotice("Nothing to copy", "No department has any count yet."); return; }
+  try { await navigator.clipboard.writeText(t); }
+  catch (_) { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); }
+  flashBtn("deptMsgBtn", "✓ Message copied");
+});
 
 /* ---------- Campaign Dashboard as a portrait image (WhatsApp) ---------- */
 function drawCampaignImage() {
@@ -4510,6 +4642,15 @@ if (LIVE) {
   });
   window.addEventListener("online", () => { sync.fails = 0; outBackoff = 0; schedulePoll(0); kickOutbox(0); });
   window.addEventListener("pagehide", saveSnapNow);
+  document.getElementById("syncPill").addEventListener("click", () => {
+    const n = readOutbox().length, e = sync.msg || "";
+    const hint = /unauthor/i.test(e) ? "The token in the page and in Code.gs do not match."
+      : /unexpected token|<html|<!doctype/i.test(e) ? "Google returned a web page instead of data: the deployment is not set to <b>Anyone</b>, or the script crashed / is over its daily quota."
+      : /failed to fetch|network|abort|load failed/i.test(e) ? "The phone could not reach the script: check the internet, and that the deployment is <b>Execute as: Me, Access: Anyone</b> and the link in the page is the latest one."
+      : /busy|lock/i.test(e) ? "The sheet is busy with many saves at once. It retries by itself."
+      : e ? "" : "No error recorded – it should recover on its own.";
+    showNotice("Sync status", `<b>${n}</b> change${n === 1 ? "" : "s"} waiting to be sent.<br>Last error: <b>${escapeHtml(e || "none")}</b><br><br>${hint}<br><br>Entries are safe on this phone and are sent automatically.`);
+  });
   document.getElementById("loginRetry").addEventListener("click", () => { sync.fails = 0; renderPill(); schedulePoll(0); kickOutbox(0); });
   renderPill();
   kickOutbox(0);
