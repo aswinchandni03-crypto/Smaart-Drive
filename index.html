@@ -4423,15 +4423,27 @@ function drawTopImage() {
 }
 /* ---------- Send to WhatsApp: image + analysis message in ONE share ---------- */
 async function sendToWhatsApp(cv, name, text, title) {
+  // Share must start right inside the tap: no awaiting clipboard/permissions first, or the phone blocks it.
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-  try { await navigator.clipboard.writeText(text); } catch (_) { /* the message also travels with the share below */ }
   const file = new File([blob], name, { type: "image/png" });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file], text })) { await navigator.share({ files: [file], text, title }); return; }
-  } catch (e) { if (e && e.name === "AbortError") return; }
+  let err = "";
+  const attempts = [{ files: [file], text, title }, { files: [file], text }, { files: [file] }];
+  for (const data of attempts) {
+    try {
+      if (navigator.canShare && !navigator.canShare(data)) { err = "canShare=false"; continue; }
+      if (!navigator.share) { err = "no share support"; break; }
+      await navigator.share(data);
+      if (!data.text) { try { navigator.clipboard.writeText(text); } catch (_) {} showNotice("Paste the message", "Picture sent to WhatsApp. The message is copied – paste it in the chat."); }
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;      // user closed the share sheet
+      err = (e && (e.name + ": " + e.message)) || "error";
+    }
+  }
+  try { navigator.clipboard.writeText(text); } catch (_) {}
   downloadBlob(blob, name);                            // computers: save the picture, open WhatsApp with the message ready
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
-  showNotice("Almost done", "WhatsApp opened with the message ready. The picture was saved to your downloads – attach it in the chat.");
+  showNotice("Almost done", `WhatsApp opened with the message ready. The picture was saved to your downloads – attach it in the chat. (${err})`);
 }
 function topAnalysisMessage() {
   const t = state.topShare, d = state.lastReport; if (!t || !d || !t.rows.length) return "";
