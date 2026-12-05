@@ -2258,7 +2258,7 @@ function renderReports() {
           <div class="shrink-0 text-right leading-tight min-w-[64px]">
             <p class="font-black font-mono ${first ? "text-amber-300 text-2xl" : "text-emerald-300 text-xl"}"><span data-topn="${st.achieved}" data-pre="${unit === "₹" ? "₹" : ""}">${big}</span></p>
             ${st.target > 0 ? `<p class="mt-0.5"><span class="inline-block text-[12px] font-black px-1.5 py-px rounded-md border ${chipCls(st.pct)}">${st.pct}%</span></p>
-            <p class="text-[10px] text-slate-400 font-semibold mt-0.5">of ${unit === "₹" ? "₹" + inr(st.target) : inr(st.target)}</p>` : `<p class="text-[10px] text-slate-500 font-semibold mt-0.5">no target</p>`}
+            <p class="text-[10px] text-slate-400 font-semibold mt-0.5">of ${unit === "₹" ? "₹" + inr(st.target) : inr(st.target)}</p>` : ``}
           </div>
         </div>
         <div class="top-track mt-2"><i data-w="${pctW}" style="width:${fresh ? 0 : pctW}%;background:linear-gradient(90deg,${bar})"></i></div>
@@ -2353,7 +2353,7 @@ function renderReports() {
         </div>
         <span class="text-right leading-tight shrink-0">
           <span class="block font-extrabold text-sm font-mono ${dsm === "total" ? "text-emerald-300" : "text-white"}">${qtU(unit, d.total, d.deptTarget)}</span>
-          <span class="block mt-0.5"><span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "share" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">Share ${Math.round(d.share)}%</span> <span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "ach" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">${d.deptTarget > 0 ? "Ach " + d.ach + "%" : "no target"}</span></span>
+          <span class="block mt-0.5"><span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "share" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">Share ${Math.round(d.share)}%</span>${d.deptTarget > 0 ? ` <span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border ${dsm === "ach" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/70" : "bg-slate-800 text-slate-300 border-slate-700"}">Ach ${d.ach}%</span>` : ""}</span>
         </span>
       </div>
       <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden">
@@ -4412,7 +4412,7 @@ function drawTopImage() {
       rr(W - 62 - pw, y + 54, pw, 28, 8); g.fillStyle = ok ? "rgba(16,185,129,.25)" : r.pct >= 50 ? "rgba(245,158,11,.22)" : "rgba(244,63,94,.22)"; g.fill();
       T(pc, W - 62 - pw / 2, y + 68, 20, ok ? "#6ee7b7" : r.pct >= 50 ? "#fcd34d" : "#fda4af", "900", "center");
       T(`of ${unit === "₹" ? "₹" + inr(r.target) : inr(r.target)}`, W - 62 - pw - 12, y + 68, 18, "#94a3b8", "700", "right");
-    } else T("no target", W - 62, y + 68, 18, "#64748b", "700", "right");
+    }
     const pw2 = r.target > 0 ? Math.min(100, r.pct) : Math.round(r.achieved / maxA * 100), bx = 190, bw = W - 60 - 160 + 30;
     rr(bx, y + 86 - 4, W - 62 - bx, 8, 4); g.fillStyle = "rgba(148,163,184,.2)"; g.fill();
     if (pw2 > 0) { const bwid = Math.max(8, (W - 62 - bx) * pw2 / 100), gr = g.createLinearGradient(bx, 0, bx + bwid, 0); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); rr(bx, y + 82, bwid, 8, 4); g.fillStyle = gr; g.fill(); }
@@ -4496,9 +4496,9 @@ function drawDeptImage() {
     if (r.rk <= 3) E(MED[r.rk - 1], 82, y + 40, 46); else { rr(58, y + 18, 48, 48, 24); g.fillStyle = "#1e293b"; g.fill(); T(r.rk, 82, y + 43, 26, "#6ee7b7", "900", "center"); }
     T(r.dept, 130, y + 34, 32, "#fff", "800", "left", 400); T(`${r.staffCount} associates`, 130, y + 68, 19, "#94a3b8", "600");
     T(d.unit === "₹" ? "₹" + inr(r.total) : inr(r.total), W - 62, y + 32, 38, d.mode === "total" ? "#6ee7b7" : "#fff", "900", "right", 300);
-    const sh = `Share ${Math.round(r.share)}%`, ac = r.deptTarget > 0 ? `Ach ${r.ach}%` : "no target";
-    g.font = `800 20px ${F}`; const w2 = g.measureText(ac).width + 22, w1 = g.measureText(sh).width + 22;
-    [[ac, W - 62 - w2, w2, d.mode === "ach"], [sh, W - 62 - w2 - 10 - w1, w1, d.mode === "share"]].forEach(c => { rr(c[1], y + 52, c[2], 30, 9); g.fillStyle = c[3] ? "rgba(52,211,153,.28)" : "#1e293b"; g.fill(); if (c[3]) { g.strokeStyle = "#34d399"; g.lineWidth = 2; g.stroke(); } T(c[0], c[1] + c[2] / 2, y + 68, 20, c[3] ? "#a7f3d0" : "#cbd5e1", "800", "center"); });
+    const sh = `Share ${Math.round(r.share)}%`, ac = r.deptTarget > 0 ? `Ach ${r.ach}%` : "";
+    g.font = `800 20px ${F}`; const w2 = ac ? g.measureText(ac).width + 22 : 0, w1 = g.measureText(sh).width + 22;
+    [[ac, W - 62 - w2, w2, d.mode === "ach"], [sh, W - 62 - w2 - 10 - w1, w1, d.mode === "share"]].forEach(c => { if (!c[0]) return; rr(c[1], y + 52, c[2], 30, 9); g.fillStyle = c[3] ? "rgba(52,211,153,.28)" : "#1e293b"; g.fill(); if (c[3]) { g.strokeStyle = "#34d399"; g.lineWidth = 2; g.stroke(); } T(c[0], c[1] + c[2] / 2, y + 68, 20, c[3] ? "#a7f3d0" : "#cbd5e1", "800", "center"); });
     rr(130, y + 88, W - 192, 10, 5); g.fillStyle = "rgba(148,163,184,.2)"; g.fill();
     const bw = Math.max(10, (W - 192) * dm(r) / mx), gr = g.createLinearGradient(130, 0, 130 + bw, 0); gr.addColorStop(0, bar[0]); gr.addColorStop(1, bar[1]); rr(130, y + 88, bw, 10, 5); g.fillStyle = gr; g.fill();
   });
