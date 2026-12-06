@@ -18,16 +18,19 @@
 </script>
 <style>
   @keyframes raindropPopAndFall {
-    0%   { opacity: 0;    transform: translateY(-26px) scale(0.84); }
-    11%  { opacity: 0.7;  transform: translateY(4px) scale(1.04); }
-    18%  { opacity: 0.7;  transform: translateY(0px) scale(1); }
-    76%  { opacity: 0.7;  transform: translateY(0px) scale(1); }
-    88%  { opacity: 0.55; transform: translateY(18px) scaleX(0.95) scaleY(1.07); }
-    100% { opacity: 0;    transform: translateY(82px) scaleX(0.86) scaleY(1.2); }
+    0%   { opacity: 0;   transform: translateY(-40px) scale(0.8); }
+    10%  { opacity: 1;   transform: translateY(6px) scale(1.06); }
+    16%  { opacity: 1;   transform: translateY(0px) scale(1); }
+    72%  { opacity: 1;   transform: translateY(0px) scale(1); }
+    88%  { opacity: .7;  transform: translateY(24px) scaleX(0.96) scaleY(1.06); }
+    100% { opacity: 0;   transform: translateY(90px) scaleX(0.88) scaleY(1.2); }
   }
   .animate-raindrop-toast {
-    animation: raindropPopAndFall 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: raindropPopAndFall 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    background: rgba(15,23,42,.96); border: 1px solid rgba(52,211,153,.7); border-radius: 14px; padding: 8px 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); max-width: calc(100vw - 24px);
   }
+  #toastLayer { position: fixed; top: 68px; right: 12px; z-index: 80; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   @keyframes spinSlow {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -1147,6 +1150,10 @@ function staffTargetOn(st, drive, date) {                                 // one
   return wDept ? secT * staffWeight(st) / wDept : 0;
 }
 const staffTargetOver = (st, drive, dates) => round1(dates.reduce((n, dt) => n + staffTargetOn(st, drive, dt), 0));
+/* An associate's OWN target exists only when one was set per associate. Section / store targets are not split into
+   personal targets: those drive the section and store totals, and people show just their count. */
+const indTargetOn = (st, drive, date) => targetRule(drive, date) ? 0 : staffDayTarget(st, drive);
+const indTargetOver = (st, drive, dates) => round1(dates.reduce((n, dt) => n + indTargetOn(st, drive, dt), 0));
 function driveDates(drive) {                                              // campaign days so far + any day with entries
   const end = drive.endDate && drive.endDate < TODAY_DATE ? drive.endDate : TODAY_DATE;
   const start = drive.startDate && drive.startDate <= end ? drive.startDate : end;
@@ -1721,8 +1728,7 @@ function triggerToast(staffName, valueNum, unit, driveName) {
   const layer = document.getElementById("toastLayer");
   const formattedVal = unit === "₹" ? `+₹${valueNum.toLocaleString()}` : `+${valueNum} ${unit}`;
   const el = document.createElement("div");
-  el.className = "animate-raindrop-toast flex items-center gap-2 text-xs drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]";
-  el.style.opacity = "0.7";
+  el.className = "animate-raindrop-toast flex items-center gap-2 text-xs";
   el.innerHTML = `
     <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
     <span class="font-bold text-white">${escapeHtml(staffName)}</span>
@@ -1731,7 +1737,7 @@ function triggerToast(staffName, valueNum, unit, driveName) {
   layer.appendChild(el);
   // Keep only last 4 toasts
   while (layer.children.length > 4) layer.removeChild(layer.firstChild);
-  setTimeout(() => el.remove(), 2600);
+  setTimeout(() => el.remove(), 3400);
 }
 
 /* ======================================================================
@@ -1867,9 +1873,9 @@ function staffStatsRows(staffId) {
       date: dt,
       value: mine.filter(e => e.date === dt).reduce((n, e) => n + e.value, 0),
       entries: mine.filter(e => e.date === dt).length,
-      tgt: st ? round1(staffTargetOn(st, d, dt)) : 0
+      tgt: st ? round1(indTargetOn(st, d, dt)) : 0
     }));
-    return { drive: d, today: t, prev, total: t + prev, tgt: st ? round1(staffTargetOn(st, d, today)) : 0, days };
+    return { drive: d, today: t, prev, total: t + prev, tgt: st ? round1(indTargetOn(st, d, today)) : 0, days };
   });
 }
 function dayListHTML(r, today) {
@@ -2159,7 +2165,7 @@ function computeReportsData() {
   const mk = st => {
     const mine = driveEntries.filter(e => e.staffId === st.id);
     const achieved = mine.reduce((s, e) => s + e.value, 0);
-    const target = staffTargetOver(st, drive, tDates);
+    const target = indTargetOver(st, drive, tDates);
     const pct = target > 0 ? Math.round((achieved / target) * 100) : 0;
     return { ...st, achieved, target, pct, entries: mine.length, avg: mine.length ? achieved / mine.length : 0 };
   };
@@ -2174,7 +2180,7 @@ function computeReportsData() {
     return b.achieved - a.achieved || a.name.localeCompare(b.name);
   });
 
-  const k = state.topSortMode;
+  const k = (state.topSortMode === "pct" && !ranked.some(x => x.target > 0)) ? "achieved" : state.topSortMode;   // no personal targets: rank by count
   const mval = x => k === "pct" ? x.pct : k === "entries" ? x.entries : k === "avg" ? Math.round(x.avg) : x.achieved;
   let rkc = 0, rkPrev = null;                              // 1, 2, 3, 3, 4 – people with the same count share a position
   const top5 = ranked.filter(s => s.achieved > 0)          // zero performers never appear
@@ -2205,12 +2211,12 @@ function computeReportsData() {
   const trackerMode = state.trackerMode;                               // "both" = count added + zero (separate) | "count" | "zero"
   const trackerBlock = staffArr => {                                   // largest -> smallest; people with a count and zero people listed separately
     const rows = staffArr.map(st => ({
-      st, achieved: driveEntries.filter(e => e.staffId === st.id).reduce((s, e) => s + e.value, 0), targetVal: staffTargetOver(st, drive, tDates)
+      st, achieved: driveEntries.filter(e => e.staffId === st.id).reduce((s, e) => s + e.value, 0), targetVal: staffTargetOver(st, drive, tDates), indVal: indTargetOver(st, drive, tDates)
     }));
     const total = rows.reduce((n, r) => n + r.achieved, 0), tgt = round1(rows.reduce((n, r) => n + r.targetVal, 0));
     const added = rows.filter(r => r.achieved > 0).sort((a, b) => b.achieved - a.achieved || a.st.name.localeCompare(b.st.name));
     const zero = rows.filter(r => r.achieved === 0).sort((a, b) => a.st.name.localeCompare(b.st.name));
-    const fmt = (r, i) => `${i + 1}.${r.st.name}=${qt(r.achieved, r.targetVal)}`;
+    const fmt = (r, i) => `${i + 1}.${r.st.name}=${qt(r.achieved, r.indVal)}`;
     const lines = [];
     if (trackerMode === "both") {
       lines.push(`*Count added (${added.length})*`, ...(added.length ? added.map(fmt) : ["None"]), ``, `*Zero (${zero.length})*`, ...(zero.length ? zero.map(fmt) : ["None"]));
@@ -2229,12 +2235,12 @@ function computeReportsData() {
       const { lines, total, tgt, empty } = trackerBlock(staffArr);
       grand += total;
       if (empty) return;
-      blocks.push([`*${dep}*`, ...lines, ...(trackerMode === "zero" ? [] : [`${dep} Total = ${totTxt(total, tgt)}`])].join("\n"));
+      blocks.push([`*${dep}*`, ...lines, ...(trackerMode === "zero" ? [] : [`*${dep} Total* = ${totTxt(total, tgt)}`])].join("\n"));
     });
-    whatsappText = [`${drive.name} Tracker All${modeTag}`, ``, `${trackerDateLabel}`, ``, blocks.join("\n\n") || "None", ...(trackerMode === "zero" ? [] : [``, `Grand Total = ${totTxt(grand, storeTargetOver(drive, tDates))}`])].join("\n");
+    whatsappText = [`*${drive.name} Tracker*${modeTag}`, ``, `${trackerDateLabel}`, ``, blocks.join("\n\n") || "None", ...(trackerMode === "zero" ? [] : [``, `*Overall Total* = ${totTxt(grand, storeTargetOver(drive, tDates))}`])].join("\n");
   } else {
     const { lines, total, tgt, empty } = trackerBlock(state.staffList.filter(s => s.dept === activeTrackerDept));
-    whatsappText = [`${drive.name} Tracker ${activeTrackerDept}${modeTag}`, ``, `${trackerDateLabel}`, ``, ...(empty ? ["None"] : lines), ...(trackerMode === "zero" ? [] : [``, `Total = ${totTxt(total, tgt)}`])].join("\n");
+    whatsappText = [`*${drive.name} Tracker*`, `*${activeTrackerDept}*${modeTag}`, ``, `${trackerDateLabel}`, ``, ...(empty ? ["None"] : lines), ...(trackerMode === "zero" ? [] : [``, `*${activeTrackerDept} Total* = ${totTxt(total, tgt)}`])].join("\n");
   }
 
   const knownIds = new Set(allStaff().map(s => s.id)), orphanMap = {};
@@ -2632,14 +2638,14 @@ function openStaffModal(staffId) {
     const achieved = state.entries
       .filter(e => e.driveId === driveForModal.id && e.staffId === st.id && e.date === dt)
       .reduce((s, e) => s + e.value, 0);
-    return { date: dt, achieved, isZero: achieved === 0, target: round1(staffTargetOn(st, driveForModal, dt)) };
+    return { date: dt, achieved, isZero: achieved === 0, target: round1(indTargetOn(st, driveForModal, dt)) };
   });
   const totalAchieved = rows.reduce((s, r) => s + r.achieved, 0);
   const zeroDays = rows.filter(r => r.isZero).length;
 
   document.getElementById("modalName").textContent = st.name;
   document.getElementById("modalDept").textContent = st.dept;
-  document.getElementById("modalSubtitle").textContent = `${driveForModal.name}${staffTargetOn(st, driveForModal, TODAY_DATE) > 0 ? ` • Today's target: ${formatValue(driveForModal.unit, round1(staffTargetOn(st, driveForModal, TODAY_DATE)))}` : ""}`;
+  document.getElementById("modalSubtitle").textContent = `${driveForModal.name}${indTargetOn(st, driveForModal, TODAY_DATE) > 0 ? ` • Today's target: ${formatValue(driveForModal.unit, round1(indTargetOn(st, driveForModal, TODAY_DATE)))}` : ""}`;
   document.getElementById("modalTotal").textContent = driveForModal.unit === "₹"
     ? `₹${totalAchieved.toLocaleString()}` : `${totalAchieved} ${driveForModal.unit}`;
   document.getElementById("modalZero").textContent = `${zeroDays} / ${rows.length} Days`;
@@ -3014,7 +3020,7 @@ function renderDedicatedDashboard() {
 
   const staffPerf = visibleStaff.map(st => {
     const achieved = filtered.filter(e => e.staffId === st.id).reduce((s, e) => s + e.value, 0);
-    const target = staffTargetOver(st, drive, tDates);
+    const target = indTargetOver(st, drive, tDates);
     const pct = target > 0 ? Math.round((achieved / target) * 100) : 0;
     const cmpAchieved = state.compareEnabled
       ? compareEntries.filter(e => e.staffId === st.id).reduce((s, e) => s + e.value, 0)
@@ -3565,6 +3571,7 @@ function submitMgrEntries() {
     batch.push(rec);
   });
   api("addEntries", { driveId: drive.id, entries: batch });          // all rows in ONE request
+  triggerToast(recs.length === 1 ? recs[0].st.name : `${recs.length} associates`, total, drive.unit, drive.name);
   resetMgrRows();
   renderAuditLogs(); renderDashboard();
   showNotice("✓ Saved", `${recs.length} entries (${formatValue(drive.unit, total)}) saved to <strong>${escapeHtml(drive.name)}</strong> for ${formatDisplayDate(date)}.${extraDepts.size ? ` Section${extraDepts.size > 1 ? "s" : ""} <strong>${escapeHtml([...extraDepts].join(", "))}</strong> added to this drive.` : ""}`);
