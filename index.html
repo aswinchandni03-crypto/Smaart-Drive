@@ -1150,6 +1150,13 @@ function staffTargetOn(st, drive, date) {                                 // one
   return wDept ? secT * staffWeight(st) / wDept : 0;
 }
 const staffTargetOver = (st, drive, dates) => round1(dates.reduce((n, dt) => n + staffTargetOn(st, drive, dt), 0));
+function deptTargetOver(drive, dept, dates) {                              // a section's target = exactly what was set for it (never a sum of rounded personal shares)
+  return round1(dates.reduce((n, dt) => {
+    const rule = targetRule(drive, dt);
+    if (rule) return n + (ruleSectionTargets(rule, drive)[dept] || 0);
+    return n + state.staffList.filter(s => s.dept === dept).reduce((m, s) => m + staffDayTarget(s, drive), 0);
+  }, 0));
+}
 /* An associate's OWN target exists only when one was set per associate. Section / store targets are not split into
    personal targets: those drive the section and store totals, and people show just their count. */
 const indTargetOn = (st, drive, date) => targetRule(drive, date) ? 0 : staffDayTarget(st, drive);
@@ -2196,10 +2203,10 @@ function computeReportsData() {
   const deptRankings = dl.map(deptName => {
     const total = driveEntries.filter(e => (e.targetDept || e.staffDept) === deptName).reduce((s, e) => s + e.value, 0);
     const deptStaff = state.staffList.filter(s => s.dept === deptName);
-    const deptTarget = round1(deptStaff.reduce((s, st) => s + staffTargetOver(st, drive, tDates), 0));
+    const deptTarget = deptTargetOver(drive, deptName, tDates);
     const pct = deptTarget > 0 ? Math.min(100, Math.round((total / deptTarget) * 100)) : 0;
     return { dept: deptName, total, deptTarget, pct, staffCount: deptStaff.length };
-  }).filter(d => d.total > 0).sort((a, b) => b.total - a.total);
+  }).filter(d => d.total > 0 || d.deptTarget > 0).sort((a, b) => b.total - a.total || b.deptTarget - a.deptTarget);   // every section with a target is listed, even at 0; a section without a target appears once it has a count
 
   const tv = state.trackerDeptOverride;
   const activeTrackerDept = (tv === "All" || dl.includes(tv)) ? tv : (dl[0] || "All");
@@ -2209,11 +2216,11 @@ function computeReportsData() {
   const money = n => drive.unit === "₹" ? "₹" + n.toLocaleString() : n;
   const totTxt = (a, t) => t > 0 ? `${money(a)}/${money(t)}` : `${money(a)}`;
   const trackerMode = state.trackerMode;                               // "both" = count added + zero (separate) | "count" | "zero"
-  const trackerBlock = staffArr => {                                   // largest -> smallest; people with a count and zero people listed separately
+  const trackerBlock = (staffArr, depName) => {                                   // largest -> smallest; people with a count and zero people listed separately
     const rows = staffArr.map(st => ({
       st, achieved: driveEntries.filter(e => e.staffId === st.id).reduce((s, e) => s + e.value, 0), targetVal: staffTargetOver(st, drive, tDates), indVal: indTargetOver(st, drive, tDates)
     }));
-    const total = rows.reduce((n, r) => n + r.achieved, 0), tgt = round1(rows.reduce((n, r) => n + r.targetVal, 0));
+    const total = rows.reduce((n, r) => n + r.achieved, 0), tgt = depName ? deptTargetOver(drive, depName, tDates) : round1(rows.reduce((n, r) => n + r.targetVal, 0));
     const added = rows.filter(r => r.achieved > 0).sort((a, b) => b.achieved - a.achieved || a.st.name.localeCompare(b.st.name));
     const zero = rows.filter(r => r.achieved === 0).sort((a, b) => a.st.name.localeCompare(b.st.name));
     const fmt = (r, i) => `${i + 1}.${r.st.name}=${qt(r.achieved, r.indVal)}`;
@@ -2232,14 +2239,14 @@ function computeReportsData() {
     dl.forEach(dep => {
       const staffArr = state.staffList.filter(s => s.dept === dep);
       if (!staffArr.length) return;
-      const { lines, total, tgt, empty } = trackerBlock(staffArr);
+      const { lines, total, tgt, empty } = trackerBlock(staffArr, dep);
       grand += total;
       if (empty) return;
       blocks.push([`*${dep}*`, ...lines, ...(trackerMode === "zero" ? [] : [`*${dep} Total* = ${totTxt(total, tgt)}`])].join("\n"));
     });
     whatsappText = [`*${drive.name} Tracker*${modeTag}`, ``, `${trackerDateLabel}`, ``, blocks.join("\n\n") || "None", ...(trackerMode === "zero" ? [] : [``, `*Overall Total* = ${totTxt(grand, storeTargetOver(drive, tDates))}`])].join("\n");
   } else {
-    const { lines, total, tgt, empty } = trackerBlock(state.staffList.filter(s => s.dept === activeTrackerDept));
+    const { lines, total, tgt, empty } = trackerBlock(state.staffList.filter(s => s.dept === activeTrackerDept), activeTrackerDept);
     whatsappText = [`*${drive.name} Tracker*`, `*${activeTrackerDept}*${modeTag}`, ``, `${trackerDateLabel}`, ``, ...(empty ? ["None"] : lines), ...(trackerMode === "zero" ? [] : [``, `*${activeTrackerDept} Total* = ${totTxt(total, tgt)}`])].join("\n");
   }
 
@@ -4602,7 +4609,9 @@ function drawDeptImage() {
     rr(30, y, W - 60, rowH - 14, 24); g.fillStyle = first ? "#183a2f" : "#071019"; g.fill(); g.strokeStyle = first ? "rgba(52,211,153,.8)" : "rgba(51,65,85,.9)"; g.lineWidth = 2; g.stroke();
     if (r.rk <= 3) E(MED[r.rk - 1], 82, y + 40, 46); else { rr(58, y + 18, 48, 48, 24); g.fillStyle = "#1e293b"; g.fill(); T(r.rk, 82, y + 43, 26, "#6ee7b7", "900", "center"); }
     T(r.dept, 130, y + 34, 32, "#fff", "800", "left", 400); T(`${r.staffCount} associates`, 130, y + 68, 19, "#94a3b8", "600");
-    T(d.unit === "₹" ? "₹" + inr(r.total) : inr(r.total), W - 62, y + 32, 38, d.mode === "total" ? "#6ee7b7" : "#fff", "900", "right", 300);
+    let vx = W - 62;
+    if (r.deptTarget > 0) { const tt = "/ " + (d.unit === "₹" ? "₹" + inr(r.deptTarget) : inr(r.deptTarget)); T(tt, vx, y + 34, 24, "#94a3b8", "800", "right"); g.font = `800 24px ${F}`; vx -= g.measureText(tt).width + 10; }
+    T(d.unit === "₹" ? "₹" + inr(r.total) : inr(r.total), vx, y + 32, 38, d.mode === "total" ? "#6ee7b7" : "#fff", "900", "right", 300);
     const sh = `Share ${Math.round(r.share)}%`, ac = r.deptTarget > 0 ? `Ach ${r.ach}%` : "";
     g.font = `800 20px ${F}`; const w2 = ac ? g.measureText(ac).width + 22 : 0, w1 = g.measureText(sh).width + 22;
     [[ac, W - 62 - w2, w2, d.mode === "ach"], [sh, W - 62 - w2 - 10 - w1, w1, d.mode === "share"]].forEach(c => { if (!c[0]) return; rr(c[1], y + 52, c[2], 30, 9); g.fillStyle = c[3] ? "rgba(52,211,153,.28)" : "#1e293b"; g.fill(); if (c[3]) { g.strokeStyle = "#34d399"; g.lineWidth = 2; g.stroke(); } T(c[0], c[1] + c[2] / 2, y + 68, 20, c[3] ? "#a7f3d0" : "#cbd5e1", "800", "center"); });
