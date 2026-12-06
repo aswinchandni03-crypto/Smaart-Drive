@@ -926,6 +926,16 @@
   <form id="editStaffForm" class="bg-slate-900 border border-emerald-500/60 rounded-2xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
     <h3 class="font-extrabold text-white text-base">Edit Staff Details</h3>
     <p class="text-[10px] text-slate-500 leading-relaxed">Code <strong id="editStaffCode" class="text-slate-300"></strong> • Facility ID <strong id="editStaffFid" class="text-slate-300"></strong> — these never change, even if the name or section does.</p>
+    <div class="flex items-center gap-3">
+      <div id="editPhotoPrev" class="w-16 h-16 rounded-full overflow-hidden bg-slate-800 border-2 border-emerald-500/50 flex items-center justify-center text-slate-500 text-xl font-black shrink-0"></div>
+      <div class="flex-1 space-y-1.5">
+        <span class="block text-[11px] font-semibold text-slate-400">Photo (shown in Top performers)</span>
+        <div class="flex gap-2">
+          <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-white text-[11px] px-3 py-1.5 rounded-lg font-bold transition">Choose photo<input id="editPhotoFile" type="file" accept="image/*" class="hidden" /></label>
+          <button id="editPhotoRemove" type="button" class="hidden bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 text-[11px] px-3 py-1.5 rounded-lg font-bold transition">Remove</button>
+        </div>
+      </div>
+    </div>
     <label class="block space-y-1"><span class="text-[11px] font-semibold text-slate-400">Staff Name *</span>
       <input name="name" type="text" autocomplete="off" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
     <label class="block space-y-1"><span class="text-[11px] font-semibold text-slate-400">Mobile Number (optional)</span>
@@ -1083,7 +1093,7 @@
 /* ======================================================================
    GOOGLE SHEET CONFIG
    ====================================================================== */
-const API_URL = "https://script.google.com/macros/s/AKfycbyI4dgUc8T547-WIou9SnD2G4FD8QiJ67JdUFHKvg4qsUxQdyqwLgr23-6Ode8Oju4e/exec";   // leave "" to run in demo mode
+const API_URL = "https://script.google.com/macros/s/AKfycbyOwXScKzn0B2P0mjEXH4-0Q8jChA9qU_CdpRN2SWpuQiw2JH8atVkjUJ1qANPWKiH7/exec";   // leave "" to run in demo mode
 const API_TOKEN = "change-me-123";               // same as TOKEN in Code.gs
 const LIVE = API_URL.startsWith("https://");
 
@@ -1279,7 +1289,7 @@ function escapeHtml(s) {
 /* ======================================================================
    GOOGLE SHEET SYNC
    ====================================================================== */
-const QUEUEABLE = new Set(["addEntry", "addEntries", "deleteEntry", "saveStaff", "deleteStaff", "updateDrive", "deleteDrive", "saveSales", "deleteSale", "saveSalesConfig"]);
+const QUEUEABLE = new Set(["addEntry", "addEntries", "deleteEntry", "saveStaff", "deleteStaff", "updateDrive", "deleteDrive", "saveSales", "deleteSale", "saveSalesConfig", "savePhoto"]);
 const OUTBOX_KEY = "smartdrive_outbox_v1", SESSION_KEY = "smartdrive_session_v1", SNAP_KEY = "smartdrive_snap_v2";
 const POLL_MS = 6000, POLL_JITTER_MS = 3000;           // each phone asks "what changed?" every ~6-9 s (a tiny request answered from cache)
 const sync = { epoch: "", seq: 0, fails: 0, lastOk: 0, timer: 0, legacy: false, savedAt: 0, saveT: 0, msg: "" };
@@ -1427,6 +1437,52 @@ function parseHistory(str) {
   return String(str || "").split(";").map(x => x.trim()).filter(Boolean).map(x => { const [from, dept] = x.split("|"); return { from: from.trim(), dept: (dept || "").trim() }; }).filter(x => x.from && x.dept);
 }
 function serializeHistory(arr) { return (arr || []).map(x => `${x.from}|${x.dept}`).join(";"); }
+/* ---------- staff pictures: small square JPEGs kept on the phone, fetched from the sheet only when new or changed ---------- */
+const PH_KEY = "smartdrive_photos_v1";
+const photos = (() => { try { return JSON.parse(localStorage.getItem(PH_KEY) || "{}"); } catch (_) { return {}; } })();   // id -> { ts, data }
+const photoImgs = new Map();                                    // id -> loaded Image (for the share pictures)
+const photoOf = id => (photos[id] && photos[id].data) || "";
+function savePhotosLocal() { try { localStorage.setItem(PH_KEY, JSON.stringify(photos)); } catch (_) {} }
+const photoPending = id => readOutbox().some(x => x.action === "savePhoto" && x.payload.id === id);
+function preloadPhotoImgs(ids) {
+  return Promise.all(ids.map(id => {
+    const d = photoOf(id); if (!d) { photoImgs.delete(id); return null; }
+    const cur = photoImgs.get(id); if (cur && cur.src === d && cur.complete) return null;
+    return new Promise(res => { const im = new Image(); im.onload = () => { photoImgs.set(id, im); res(); }; im.onerror = () => res(); im.src = d; });
+  }));
+}
+function fileToPhoto(file) {                                    // any picture -> 192x192 square JPEG (face area kept), under ~30 KB
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const S = 192, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+      const m = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - m) / 2, sy = (im.naturalHeight - m) * 0.25;
+      g.fillStyle = "#fff"; g.fillRect(0, 0, S, S); g.drawImage(im, sx, sy, m, m, 0, 0, S, S);
+      let q = 0.82, out = c.toDataURL("image/jpeg", q); while (out.length > 30000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+      URL.revokeObjectURL(url); res(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("This file is not a picture")); };
+    im.src = url;
+  });
+}
+let photoSyncing = false;
+async function syncPhotos() {
+  if (!LIVE || photoSyncing) return;
+  const list = allStaff(); let changed = false;
+  list.forEach(s => { if (!s.ph && photos[s.id] && !photoPending(s.id)) { delete photos[s.id]; changed = true; } });   // picture removed elsewhere
+  const need = list.filter(s => s.ph && !photoPending(s.id) && (!photos[s.id] || photos[s.id].ts !== String(s.ph))).map(s => s.id);
+  if (!need.length) { if (changed) { savePhotosLocal(); renderReports(); } return; }
+  photoSyncing = true;
+  try {
+    for (let i = 0; i < need.length; i += 12) {
+      const r = await rawCall("getPhotos", { ids: need.slice(i, i + 12) });
+      if (!r.ok) break;
+      Object.keys(r.photos || {}).forEach(id => { const p = r.photos[id]; if (p && p.photo) { photos[id] = { ts: String(p.ts), data: p.photo }; changed = true; } });
+      savePhotosLocal(); renderReports();
+    }
+  } finally { photoSyncing = false; }
+  if (changed) { savePhotosLocal(); renderReports(); }
+}
 function parseStaff(s) {
   return { ...s, code: s.code || s.id, oldCodes: Array.isArray(s.oldCodes) ? s.oldCodes : [], deptHistory: Array.isArray(s.deptHistory) ? s.deptHistory : parseHistory(s.deptHistory), active: s.active !== false };
 }
@@ -1496,6 +1552,7 @@ function setFromData(j) {
   state.drives = j.drives || []; state.entries = j.entries || []; state.sales = Array.isArray(j.sales) ? j.sales : [];
   state.salesConfig = {}; (Array.isArray(j.salesConfig) ? j.salesConfig : []).forEach(c => { state.salesConfig[c.driveId] = c; });
   applyOutboxOverlay(); normalizeEntries(); postLoadFixups();
+  setTimeout(syncPhotos, 50);
 }
 function applySnapshot(j) {                            // a full copy from the server
   setFromData(j);
@@ -2236,10 +2293,11 @@ function renderReports() {
   const MEDAL = ["🥇", "🥈", "🥉"], BAR = ["#fbbf24,#f59e0b", "#e2e8f0,#94a3b8", "#fb923c,#c2410c"], DEF_BAR = "#34d399,#059669";
   const ranks = data.top5.map(x => x.rk);
   const maxAch = Math.max(1, ...data.top5.map(x => x.achieved));
-  const tsig = JSON.stringify(data.top5.map(x => [x.id, x.achieved, x.target])) + "|" + state.topN + "|" + state.topSortMode;
+  const tsig = JSON.stringify(data.top5.map(x => [x.id, x.achieved, x.target, photoOf(x.id) ? 1 : 0])) + "|" + state.topN + "|" + state.topSortMode;
   const fresh = tsig !== state.topSig; state.topSig = tsig;
   state.lastReport = data;
-  state.topShare = { rows: data.top5.map((x, i) => ({ rank: ranks[i], name: x.name, dept: x.dept, achieved: x.achieved, target: x.target, pct: x.pct, entries: x.entries })), drive, unit, n: state.topN, dept: state.reportDept, date: state.reportDate };
+  state.topShare = { rows: data.top5.map((x, i) => ({ rank: ranks[i], id: x.id, name: x.name, dept: x.dept, achieved: x.achieved, target: x.target, pct: x.pct, entries: x.entries })), drive, unit, n: state.topN, dept: state.reportDept, date: state.reportDate };
+  preloadPhotoImgs(data.top5.map(x => x.id));
   const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
   const chipCls = pc => pc >= 100 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" : pc >= 50 ? "bg-amber-500/15 text-amber-300 border-amber-500/40" : "bg-rose-500/15 text-rose-300 border-rose-500/40";
   topList.innerHTML = data.top5.map((st, i) => {
@@ -2250,7 +2308,7 @@ function renderReports() {
         ${first ? '<span class="top-crown">👑</span>' : ""}
         <div class="flex items-center gap-2 sm:gap-3">
           <div class="shrink-0 w-8 text-center">${rk <= 3 ? `<span class="top-medal text-2xl" style="--d:${i * 0.4}s">${MEDAL[rk - 1]}</span>` : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-800 text-emerald-300 text-xs font-extrabold items-center justify-center">${rk}</span>`}</div>
-          <div class="top-av shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-xs font-black text-slate-950" style="background:linear-gradient(135deg,${bar.split(",")[0]},${bar.split(",")[1]})">${escapeHtml(initials(st.name))}</div>
+          <div class="top-av shrink-0 ${photoOf(st.id) ? "w-12 h-12" : "w-10 h-10"} rounded-full overflow-hidden flex items-center justify-center text-xs font-black text-slate-950" style="background:linear-gradient(135deg,${bar.split(",")[0]},${bar.split(",")[1]});${photoOf(st.id) ? `box-shadow:0 0 0 2px ${bar.split(",")[0]}` : ""}">${photoOf(st.id) ? `<img src="${photoOf(st.id)}" class="w-full h-full object-cover" alt="">` : escapeHtml(initials(st.name))}</div>
           <div class="min-w-0 flex-1">
             <p class="text-[13px] font-extrabold text-white truncate">${escapeHtml(st.name)}</p>
             <p class="text-[10px] text-slate-400 truncate"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${escapeHtml(st.dept)}</span> <span class="ml-1">${sub}</span></p>
@@ -3088,6 +3146,7 @@ function renderStaffList() {
   wrap.innerHTML = state.staffList.map(s => `
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
       <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        ${photoOf(s.id) ? `<img src="${photoOf(s.id)}" class="w-8 h-8 rounded-full object-cover border border-slate-700" alt="">` : ""}
         <span class="font-bold text-white">${escapeHtml(s.name)}</span>
         ${s.mobile ? `<span class="text-slate-400">📞 ${escapeHtml(s.mobile)}</span>` : ""}
         <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">${escapeHtml(s.dept)}</span>
@@ -3150,10 +3209,23 @@ function nextStaffId() {                              // next free employee CODE
   return c;
 }
 function showFormError(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.toggle("hidden", !msg); }
+const editPhoto = { changed: false, data: "" };
+function paintEditPhoto(name) {
+  const box = document.getElementById("editPhotoPrev"), rm = document.getElementById("editPhotoRemove");
+  box.innerHTML = editPhoto.data ? `<img src="${editPhoto.data}" class="w-full h-full object-cover" alt="">` : escapeHtml(String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase());
+  rm.classList.toggle("hidden", !editPhoto.data);
+}
+document.getElementById("editPhotoFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+  try { editPhoto.data = await fileToPhoto(file); editPhoto.changed = true; paintEditPhoto(document.getElementById("editStaffForm").name.value); showFormError("editStaffError", ""); }
+  catch (err) { showFormError("editStaffError", err.message); }
+});
+document.getElementById("editPhotoRemove").addEventListener("click", () => { editPhoto.data = ""; editPhoto.changed = true; paintEditPhoto(document.getElementById("editStaffForm").name.value); });
 function openEditStaff(id) {
   const s = state.staffList.find(x => x.id === id); if (!s) return;
   const f = document.getElementById("editStaffForm");
   f.dataset.id = id;
+  editPhoto.changed = false; editPhoto.data = photoOf(id); paintEditPhoto(s.name);
   f.name.value = s.name; f.mobile.value = s.mobile || "";
   document.getElementById("editStaffCode").textContent = s.code || s.id;
   document.getElementById("editStaffFid").textContent = s.id;
@@ -3181,6 +3253,13 @@ document.getElementById("editStaffForm").addEventListener("submit", e => {
     hist.push({ from, dept });
   }
   const updated = { ...old, name, dept, type: f.type.value, mobile, deptHistory: hist };
+  if (editPhoto.changed) {                                                // picture added / replaced / removed
+    const ts = editPhoto.data ? String(Date.now()) : "";
+    if (editPhoto.data) photos[id] = { ts, data: editPhoto.data }; else delete photos[id];
+    savePhotosLocal(); updated.ph = ts || undefined; photoImgs.delete(id);
+    api("savePhoto", { id, photo: editPhoto.data, ts });
+    editPhoto.changed = false;
+  }
   state.staffList = state.staffList.map(s => s.id === id ? updated : s);
   if (state.currentStaff && state.currentStaff.id === id) { state.currentStaff = updated; saveSession(); renderSession(); }
   api("saveStaff", { staff: staffPayload(updated) });
@@ -4384,7 +4463,7 @@ function cdTickLive() {
 /* ---------- Top performers as an image (copy to clipboard) ---------- */
 function drawTopImage() {
   const d = state.topShare; if (!d || !d.rows.length) return null;
-  const n = d.rows.length, W = 900, rowH = 112, H = 190 + n * rowH + 70, S = 2, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
+  const n = d.rows.length, W = 900, rowH = 112, PANEL = 150, H = 190 + n * rowH + 70 + PANEL, S = 2, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
   const g = cv.getContext("2d"); g.scale(S, S);
   const F = `"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`, EMO = `"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`, unit = d.unit;
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -4400,8 +4479,10 @@ function drawTopImage() {
     const y = 158 + i * rowH, col = BAR[r.rank - 1] || DEF, first = r.rank === 1;
     rr(30, y, W - 60, rowH - 12, 22); g.fillStyle = first ? "rgba(120,53,15,.45)" : "rgba(2,6,23,.85)"; g.fill(); g.strokeStyle = first ? "rgba(251,191,36,.75)" : "rgba(100,116,139,.4)"; g.lineWidth = 2; g.stroke();
     if (r.rank <= 3) E(MED[r.rank - 1], 74, y + 44, 44); else { g.fillStyle = "#1e293b"; g.beginPath(); g.arc(74, y + 44, 20, 0, 7); g.fill(); T(r.rank, 74, y + 44, 22, "#6ee7b7", "900", "center"); }
-    const ag = g.createLinearGradient(110, y + 14, 170, y + 74); ag.addColorStop(0, col[0]); ag.addColorStop(1, col[1]); g.fillStyle = ag; g.beginPath(); g.arc(142, y + 44, 30, 0, 7); g.fill();
-    T(String(r.name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase(), 142, y + 45, 22, "#0f172a", "900", "center");
+    const ag = g.createLinearGradient(110, y + 14, 170, y + 74); ag.addColorStop(0, col[0]); ag.addColorStop(1, col[1]); g.fillStyle = ag; g.beginPath(); g.arc(142, y + 44, 32, 0, 7); g.fill();
+    const pim = photoImgs.get(r.id);
+    if (pim && pim.complete && pim.naturalWidth) { g.save(); g.beginPath(); g.arc(142, y + 44, 28, 0, 7); g.clip(); g.drawImage(pim, 114, y + 16, 56, 56); g.restore(); }   // the face, inside a coloured ring
+    else T(String(r.name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase(), 142, y + 45, 22, "#0f172a", "900", "center");
     T(r.name, 190, y + 32, 28, "#fff", "800", "left", 330);
     g.font = `700 17px ${F}`; const dw = g.measureText(r.dept).width + 20; rr(190, y + 52, dw, 26, 7); g.fillStyle = "#1e293b"; g.fill(); T(r.dept, 200, y + 66, 17, "#cbd5e1", "700");
     T(`${r.entries} entr${r.entries === 1 ? "y" : "ies"}`, 190 + dw + 12, y + 66, 17, "#94a3b8", "600");
@@ -4418,6 +4499,24 @@ function drawTopImage() {
     if (pw2 > 0) { const bwid = Math.max(8, (W - 62 - bx) * pw2 / 100), gr = g.createLinearGradient(bx, 0, bx + bwid, 0); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); rr(bx, y + 82, bwid, 8, 4); g.fillStyle = gr; g.fill(); }
     if (first) E("👑", 52, y + 8, 30);
   });
+  /* Overall store total panel */
+  const rp = state.lastReport;
+  if (rp) {
+    const V = v => deptValTxt(unit, v), tot = rp.storeTotal || 0, tgt = rp.storeTarget || 0, y0 = 158 + n * rowH + 8, pw = W - 112;
+    rr(30, y0, W - 60, PANEL - 6, 22); g.fillStyle = "rgba(6,78,59,.28)"; g.fill(); g.strokeStyle = "rgba(52,211,153,.55)"; g.lineWidth = 2; g.stroke();
+    T("OVERALL STORE TOTAL", 56, y0 + 32, 18, "#94a3b8", "800");
+    T(V(tot), 56, y0 + 78, 54, "#6ee7b7", "900", "left", 400);
+    if (tgt > 0) {
+      const pc = Math.round(tot / tgt * 100); T(`${pc}%`, W - 56, y0 + 62, 44, pc >= 100 ? "#6ee7b7" : pc >= 50 ? "#fcd34d" : "#fda4af", "900", "right");
+      T(`of ${V(tgt)} target`, W - 56, y0 + 96, 19, "#94a3b8", "700", "right");
+    }
+    const fillPct = tgt > 0 ? Math.min(100, tot / tgt * 100) : 0;
+    if (tgt > 0) { rr(56, y0 + 108, pw, 14, 7); g.fillStyle = "rgba(148,163,184,.2)"; g.fill(); }
+    if (fillPct > 0) { const bw = Math.max(14, pw * fillPct / 100), gr = g.createLinearGradient(56, 0, 56 + bw, 0); gr.addColorStop(0, "#34d399"); gr.addColorStop(1, "#059669"); rr(56, y0 + 108, bw, 14, 7); g.fillStyle = gr; g.fill(); }
+    const topSum = d.rows.reduce((m, r) => m + r.achieved, 0), dr = (rp.deptRankings || []).slice().sort((a, b) => b.total - a.total)[0];
+    const bits = [`${rp.withCount} of ${rp.rankedCount} logged`, tot > 0 ? `Top ${d.n} = ${Math.round(topSum / tot * 100)}%` : "", dr && tot > 0 ? `Leading: ${dr.dept}` : ""].filter(Boolean);
+    bits.forEach((t, i) => T(t, bits.length === 1 ? W / 2 : 56 + i * (pw / (bits.length - 1)), y0 + (tgt > 0 ? 142 : 116), 18, "#cbd5e1", "700", i === 0 ? "left" : i === bits.length - 1 ? "right" : "center"));
+  }
   T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, H - 38, 18, "#64748b", "600", "center");
   return cv;
 }
@@ -4462,7 +4561,8 @@ function topAnalysisMessage() {
   L.push("", "💪 Let's push – every piece counts!");
   return L.join("\n");
 }
-document.getElementById("topSendBtn").addEventListener("click", () => {
+document.getElementById("topSendBtn").addEventListener("click", async () => {
+  if (state.topShare) await preloadPhotoImgs(state.topShare.rows.map(r => r.id));       // faces ready (instant: they are already on the phone)
   const cv = drawTopImage(); if (!cv) { showNotice("Nothing to send", "There are no top performers to show yet."); return; }
   sendToWhatsApp(cv, `Top${state.topShare.n}_${(state.topShare.drive.name || "drive").replace(/[^A-Za-z0-9]+/g, "_")}_${TODAY_DATE}.png`, topAnalysisMessage(), "Top performers");
 });
