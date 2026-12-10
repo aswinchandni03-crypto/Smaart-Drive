@@ -85,7 +85,7 @@
   @keyframes pdHead { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scale(1.02); } }
   @keyframes pdWv { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } }
   @keyframes pdClapL { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-9deg); } } @keyframes pdClapR { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(9deg); } }
-  .pd { display: block; padding: 22px 8px 8px; } .pd-svg { display: block; width: 100%; overflow: visible; }
+  .pd { display: block; padding: 14px 6px 4px; } .pd-svg { display: block; width: 100%; overflow: visible; }
   .wf-panel.pd { display: block; }
   .pd-wrap { position: relative; width: 100%; max-width: 380px; margin: 0 auto; container-type: inline-size; z-index: 1; }
   .pd-lab { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; line-height: 1.12; }
@@ -336,7 +336,7 @@
   </section>
 
   <!-- ========================= TAB: LEADERBOARD ========================= -->
-  <section id="tab-reports" class="tab-panel space-y-4 sm:space-y-6 hidden">
+  <section id="tab-reports" class="tab-panel space-y-3 sm:space-y-5 hidden">
 
     <!-- Filters -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
@@ -421,10 +421,10 @@
           <select id="lowNSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"><option value="5">Lowest 5</option><option value="10">Lowest 10</option></select>
           <select id="lowestDeptSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-white font-semibold focus:outline-none"></select>
         </div>
-        <div id="bottomList" class="space-y-2 mt-3"></div>
+        <div id="bottomList" class="space-y-1.5 mt-3"></div>
         <div class="mt-4 pt-3 border-t border-slate-800 space-y-2">
           <p class="text-xs font-extrabold text-rose-300">Zero Performers <span id="zeroCount" class="text-slate-400 font-normal"></span></p>
-          <div id="zeroList" class="overflow-x-auto max-h-64 overflow-y-auto"></div>
+          <div id="zeroList" class="max-h-40 overflow-y-auto"></div>
         </div>
       </div>
     </div>
@@ -445,7 +445,7 @@
           </select>
           <button id="deptSendBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5b] text-slate-950 px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07s.89 2.4 1 2.56c.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29-.25-.13-1.47-.72-1.69-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.78.96-.15.17-.29.19-.54.06-.26-.13-1.06-.39-2.01-1.24-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48z"/></svg>Send</button>
         </div>
-        <div id="deptRanking" class="space-y-3"></div>
+        <div id="deptRanking" class="space-y-2"></div>
       </div>
 
       <div class="lg:col-span-6 bg-slate-900 border border-emerald-800/50 rounded-2xl p-4 sm:p-5 space-y-3">
@@ -457,7 +457,7 @@
           <select id="trackerModeSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white font-semibold focus:outline-none"><option value="both">Count added + Zero</option><option value="count">Count added only</option><option value="zero">Zero only</option></select>
           <select id="trackerDeptSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white font-semibold focus:outline-none"></select>
         </div>
-        <pre id="trackerPre" class="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:p-4 text-[10px] sm:text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+        <pre id="trackerPre" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[10px] sm:text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed overflow-x-auto max-h-56 overflow-y-auto"></pre>
         <div class="flex gap-2">
           <button id="copyTrackerBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -788,7 +788,12 @@
             <input name="targetWeekday" type="number" step="any" min="0" placeholder="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
           <label class="block space-y-1"><span class="text-[11px] font-semibold text-slate-400">Weekend target / day (store total)</span>
             <input name="targetWeekend" type="number" step="any" min="0" placeholder="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
-          <p class="col-span-2 text-[10px] text-slate-500">Optional store-level targets. Use <strong>🎯 Targets</strong> on the drive for section-wise (PF, Cashiers…) targets, which give each associate a target, and for date-wise targets.</p>
+          <p class="col-span-2 text-[10px] text-slate-500">Optional daily store targets. Date-wise targets: use <strong>🎯 Targets</strong> on the drive.</p>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-6 space-y-1.5">
+          <p class="text-[11px] font-semibold text-slate-400">Section-wise target for the whole event (optional)</p>
+          <div id="newDriveSec"></div>
+          <p class="text-[10px] text-slate-500">Shown when the entire span is viewed. Leave a section empty for no target.</p>
         </div>
         <div class="sm:col-span-2 lg:col-span-6 space-y-1.5">
           <p class="text-[11px] font-semibold text-slate-400">Sections allowed to log entries in this drive</p>
@@ -1035,6 +1040,10 @@
       <label class="block space-y-1"><span class="text-[11px] font-semibold text-slate-400">End date</span>
         <input name="endDate" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" /></label>
     </div>
+    <div class="space-y-1.5">
+      <p class="text-[11px] font-semibold text-slate-400">Section-wise target for the whole event (optional)</p>
+      <div id="editDriveSec"></div>
+    </div>
     <p class="text-[10px] text-slate-500">The drive type (<span id="editDriveType"></span>) can't be changed after creation. Use <strong>🎯 Targets</strong> for daily targets and <strong>Sections</strong> for the allowed sections.</p>
     <p id="editDriveError" class="text-xs text-rose-400 font-semibold hidden"></p>
     <div class="flex gap-2.5">
@@ -1181,16 +1190,28 @@ function ruleStoreTotal(rule, drive) {
   const secs = rule.sections || {}, depts = driveDepts(drive);
   return depts.some(d => Number(secs[d]) > 0) ? depts.reduce((n, d) => n + (Number(secs[d]) || 0), 0) : (Number(rule.total) || 0);
 }
-function storeTargetOver(drive, dates) {                                  // overall store target (store total, or sum of section targets)
+/* A target belongs to the day (or the whole event) it was typed for. Once a drive has ANY target set, a day without a target
+   simply has none: nothing is spread over the other days. Only drives with no targets at all keep the old per-associate fallback. */
+const hasTargetCfg = drive => { const t = drive && drive.targets; return !!(t && (t.weekday || t.weekend || t.event || (t.dates && Object.keys(t.dates).length))); };
+function isSpanView(drive, dates) {                                         // the whole event is in view (not a single day)
+  const all = driveDates(drive);
+  return dates.length === all.length && all.every(d => dates.includes(d)) && (dates.length > 1 || state.reportDate === "span");
+}
+function storeTargetOver(drive, dates) {                                  // overall store target
+  const legacy = !hasTargetCfg(drive);
+  if (!legacy && isSpanView(drive, dates)) {                              // whole event: the event target set on the drive, else the campaign target
+    const ev = drive.targets.event, t = ev ? ruleStoreTotal(ev, drive) : 0;
+    return round1(t > 0 ? t : (Number(drive.target) > 0 ? Number(drive.target) : 0));
+  }
   return round1(dates.reduce((n, dt) => {
     const r = targetRule(drive, dt);
     if (r) return n + ruleStoreTotal(r, drive);
-    return n + state.staffList.filter(s => driveDepts(drive).includes(s.dept)).reduce((m, s) => m + staffDayTarget(s, drive), 0);
+    return legacy ? n + state.staffList.filter(s => driveDepts(drive).includes(s.dept)).reduce((m, s) => m + staffDayTarget(s, drive), 0) : n;
   }, 0));
 }
 function staffTargetOn(st, drive, date) {                                 // one associate, one day
   const rule = targetRule(drive, date);
-  if (!rule) return staffDayTarget(st, drive);
+  if (!rule) return hasTargetCfg(drive) ? 0 : staffDayTarget(st, drive);
   const dep = deptOn(st, date);
   if (!driveDepts(drive).includes(dep)) return 0;
   const secT = ruleSectionTargets(rule, drive)[dep] || 0;
@@ -1199,15 +1220,17 @@ function staffTargetOn(st, drive, date) {                                 // one
 }
 const staffTargetOver = (st, drive, dates) => round1(dates.reduce((n, dt) => n + staffTargetOn(st, drive, dt), 0));
 function deptTargetOver(drive, dept, dates) {                              // a section's target = exactly what was set for it (never a sum of rounded personal shares)
+  const legacy = !hasTargetCfg(drive);
+  if (!legacy && isSpanView(drive, dates)) { const ev = drive.targets.event; return round1(ev && ev.sections ? Number(ev.sections[dept]) || 0 : 0); }   // whole event: only what was set for the event
   return round1(dates.reduce((n, dt) => {
     const rule = targetRule(drive, dt);
     if (rule) return n + (ruleSectionTargets(rule, drive)[dept] || 0);
-    return n + state.staffList.filter(s => s.dept === dept).reduce((m, s) => m + staffDayTarget(s, drive), 0);
+    return legacy ? n + state.staffList.filter(s => s.dept === dept).reduce((m, s) => m + staffDayTarget(s, drive), 0) : n;
   }, 0));
 }
 /* An associate's OWN target exists only when one was set per associate. Section / store targets are not split into
    personal targets: those drive the section and store totals, and people show just their count. */
-const indTargetOn = (st, drive, date) => targetRule(drive, date) ? 0 : staffDayTarget(st, drive);
+const indTargetOn = (st, drive, date) => (targetRule(drive, date) || hasTargetCfg(drive)) ? 0 : staffDayTarget(st, drive);
 const indTargetOver = (st, drive, dates) => round1(dates.reduce((n, dt) => n + indTargetOn(st, drive, dt), 0));
 function driveDates(drive) {                                              // campaign days so far + any day with entries
   const end = drive.endDate && drive.endDate < TODAY_DATE ? drive.endDate : TODAY_DATE;
@@ -1218,8 +1241,9 @@ function driveDates(drive) {                                              // cam
 }
 function targetSummary(d) {
   const t = d.targets, n = t && t.dates ? Object.keys(t.dates).length : 0;
-  if (!t || (!t.weekday && !t.weekend && !n)) return "No targets set – showing counts only";
+  if (!t || (!t.weekday && !t.weekend && !t.event && !n)) return "No targets set – showing counts only";
   const parts = [];
+  if (t.event) parts.push(`Whole event ${formatValue(d.unit, round1(ruleStoreTotal(t.event, d)))}`);
   if (t.weekday) parts.push(`Weekday ${formatValue(d.unit, round1(ruleStoreTotal(t.weekday, d)))}`);
   if (t.weekend) parts.push(`Weekend ${formatValue(d.unit, round1(ruleStoreTotal(t.weekend, d)))}`);
   if (n) parts.push(`${n} date override${n > 1 ? "s" : ""}`);
@@ -2396,20 +2420,20 @@ function podiumFigure(st, pos, cx, topY, w) {          // pos 1..3; (cx, topY) =
     </g></svg>`;
 }
 function podiumHTML(rows, unit, big) {
-  const geo = [{ x: 126, y: 138, h: 152 }, { x: 8, y: 168, h: 122 }, { x: 244, y: 186, h: 104 }];     // step 1 centre, 2 left, 3 right (viewBox 360 x 290)
+  const geo = [{ x: 126, y: 138, h: 162 }, { x: 8, y: 168, h: 132 }, { x: 244, y: 186, h: 114 }];     // step 1 centre, 2 left, 3 right (viewBox 360 x 300)
   let svg = "", labs = "";
   for (let pos = 1; pos <= 3; pos++) {
     const g = geo[pos - 1], c = PD[pos - 1], who = rows.filter(r => r.rk === pos && r.achieved > 0), cx = g.x + 54;
-    svg += `<rect x="${g.x}" y="${g.y}" width="108" height="${g.h}" rx="5" fill="${c.step}"/><rect x="${g.x}" y="${g.y}" width="108" height="11" rx="5" fill="${c.top}"/><text x="${cx}" y="${g.y + 38}" text-anchor="middle" font-size="30" font-weight="900" fill="${c.num}" font-family="sans-serif">${pos}</text>`;
+    svg += `<rect x="${g.x}" y="${g.y}" width="108" height="${g.h}" rx="5" fill="${c.step}"/><rect x="${g.x}" y="${g.y}" width="108" height="11" rx="5" fill="${c.top}"/><text x="${cx}" y="${g.y + g.h - 13}" text-anchor="middle" font-size="27" font-weight="900" fill="${c.num}" font-family="sans-serif">${pos}</text>`;
     const shown = who.slice(0, 2), fw = pos === 1 ? 104 : 90, w = shown.length > 1 ? fw * 0.7 : fw;
     shown.forEach((st, i) => { svg += podiumFigure(st, pos, shown.length > 1 ? cx + (i ? 1 : -1) * w * 0.4 : cx, g.y, w); });
     if (who.length) {                                                // the name and count sit ON the step, one block per position
       const nm = who.slice(0, 2).map(x => escapeHtml(x.name)).join(" & ") + (who.length > 2 ? ` +${who.length - 2}` : "");
       const dep = escapeHtml(who[0].dept) + (who.some(x => x.dept !== who[0].dept) ? "+" : "");
-      labs += `<div class="pd-lab" style="left:${(g.x / 360 * 100).toFixed(2)}%;top:${((g.y + 46) / 290 * 100).toFixed(2)}%;width:${(108 / 360 * 100).toFixed(2)}%;height:${((g.h - 50) / 290 * 100).toFixed(2)}%;color:${c.num}"><b>${nm}</b><span>${dep}</span><em>${formatValue(unit, who[0].achieved)}</em></div>`;
+      labs += `<div class="pd-lab" style="left:${(g.x / 360 * 100).toFixed(2)}%;top:${((g.y + 15) / 300 * 100).toFixed(2)}%;width:${(108 / 360 * 100).toFixed(2)}%;height:${(60 / 300 * 100).toFixed(2)}%;color:${c.num}"><b>${nm}</b><span>${dep}</span><em>${formatValue(unit, who[0].achieved)}</em></div>`;
     }
   }
-  return `<div class="wf-panel pd${big ? " big" : ""}">${confettiHTML(big ? 40 : 16)}<div class="pd-wrap"><svg viewBox="0 0 360 290" class="pd-svg" overflow="visible">${svg}</svg>${labs}</div></div>`;
+  return `<div class="wf-panel pd${big ? " big" : ""}">${confettiHTML(big ? 40 : 16)}<div class="pd-wrap"><svg viewBox="0 0 360 300" class="pd-svg" overflow="visible">${svg}</svg>${labs}</div></div>`;
 }
 let winnerSig = "";
 function renderWinnerPanel(data) {
@@ -2466,8 +2490,8 @@ function renderReports() {
     `${drive.name} • ${state.reportDept === "All" ? "All Depts" : state.reportDept}` + (data.top5.length !== state.topN && data.top5.length ? ` • ${data.top5.length} associates` : "");
 
   const sortOpts = drive.type !== "Amount"
-    ? [["achieved", drive.type === "Weight" ? "Weight (Kg)" : "Qty (Pcs)"], ["pct", "Goal %"], ["entries", "Entries"], ["avg", "Avg / entry"]]
-    : [["achieved", "Value (₹)"], ["pct", "Goal %"], ["entries", "Entries"], ["avg", "Avg ticket (₹)"]];
+    ? [["achieved", drive.type === "Weight" ? "Weight (Kg)" : "Qty (Pcs)"], ["pct", "Goal %"]]
+    : [["achieved", "Value (₹)"], ["pct", "Goal %"]];
   if (!sortOpts.some(o => o[0] === state.topSortMode)) state.topSortMode = "achieved";
   const topSel = document.getElementById("topSort");
   topSel.innerHTML = sortOpts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
@@ -2489,11 +2513,11 @@ function renderReports() {
   preloadPhotoImgs(data.top5.map(x => x.id));
   const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
   const chipCls = pc => pc >= 100 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" : pc >= 50 ? "bg-amber-500/15 text-amber-300 border-amber-500/40" : "bg-rose-500/15 text-rose-300 border-rose-500/40";
-  topList.innerHTML = data.top5.map((st, i) => {
+  topList.innerHTML = data.top5.map((x, i) => ({ x, i })).filter(o => o.x.rk > 3).map(({ x: st, i }) => {        // positions 1-3 are on the podium; the list continues from 4
     const rk = ranks[i], first = rk === 1, pctW = st.target > 0 ? Math.min(100, st.pct) : Math.round(st.achieved / maxAch * 100), bar = BAR[rk - 1] || DEF_BAR;
-    const big = unit === "₹" ? "₹" + inr(st.achieved) : inr(st.achieved), sub = state.topSortMode === "avg" ? `avg ${unit === "₹" ? "₹" : ""}${Math.round(st.avg)}/entry` : `${st.entries} entr${st.entries === 1 ? "y" : "ies"}`;
+    const big = unit === "₹" ? "₹" + inr(st.achieved) : inr(st.achieved), sub = "";
     return `
-      <div data-staffid="${st.id}" style="--i:${i}" class="top-row ${fresh ? "top-in" : ""} ${first ? "top-first" : ""} relative rounded-2xl border cursor-pointer transition p-2.5 sm:p-3 ${first ? "border-amber-400/70" : rk <= 3 ? "border-slate-600/70 bg-slate-950/90" : "border-slate-800 bg-slate-950/90"}">
+      <div data-staffid="${st.id}" style="--i:${i}" class="top-row ${fresh ? "top-in" : ""} ${first ? "top-first" : ""} relative rounded-xl border cursor-pointer transition p-2 ${first ? "border-amber-400/70" : rk <= 3 ? "border-slate-600/70 bg-slate-950/90" : "border-slate-800 bg-slate-950/90"}">
         ${first ? '<span class="top-crown">👑</span>' : ""}
         <div class="flex items-center gap-2 sm:gap-3">
           <div class="shrink-0 w-8 text-center">${rk <= 3 ? `<span class="top-medal text-2xl" style="--d:${i * 0.4}s">${MEDAL[rk - 1]}</span>` : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-800 text-emerald-300 text-xs font-extrabold items-center justify-center">${rk}</span>`}</div>
@@ -2508,9 +2532,10 @@ function renderReports() {
             <p class="text-[10px] text-slate-400 font-semibold mt-0.5">of ${unit === "₹" ? "₹" + inr(st.target) : inr(st.target)}</p>` : ``}
           </div>
         </div>
-        <div class="top-track mt-2"><i data-w="${pctW}" style="width:${fresh ? 0 : pctW}%;background:linear-gradient(90deg,${bar})"></i></div>
+        <div class="top-track mt-1.5"><i data-w="${pctW}" style="width:${fresh ? 0 : pctW}%;background:linear-gradient(90deg,${bar})"></i></div>
       </div>`;
-  }).join("") || `<p class="text-xs text-slate-500 text-center py-4">No sales logged yet</p>`;
+  }).join("") || (data.top5.length ? "" : `<p class="text-xs text-slate-500 text-center py-4">No sales logged yet</p>`);
+  topList.classList.toggle("mt-3", !!topList.innerHTML);
   if (fresh) {
     requestAnimationFrame(() => requestAnimationFrame(() => topList.querySelectorAll(".top-track i").forEach(el => { el.style.width = el.dataset.w + "%"; })));
     topList.querySelectorAll("[data-topn]").forEach(el => {
@@ -2523,7 +2548,7 @@ function renderReports() {
   // Lowest 5
   const bottomList = document.getElementById("bottomList");
   bottomList.innerHTML = data.lowest5.map((st, i) => `
-    <div data-staffid="${st.id}" class="bottom-row flex items-center justify-between bg-slate-950/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-2.5 sm:p-3 cursor-pointer transition">
+    <div data-staffid="${st.id}" class="bottom-row flex items-center justify-between bg-slate-950/90 hover:bg-slate-800/80 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer transition">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <span class="w-7 h-7 rounded-full bg-rose-950/70 border border-rose-800/70 text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
         <div class="min-w-0">
@@ -2535,7 +2560,7 @@ function renderReports() {
       </div>
       <div class="text-right shrink-0">
         <p class="text-xs font-mono font-extrabold text-rose-400">${qt(st.achieved, st.target)}</p>
-        <p class="text-[10px] text-slate-400">${st.target > 0 ? st.pct + "% Goal" : st.entries + " entries"}</p>
+        <p class="text-[10px] text-slate-400">${st.target > 0 ? st.pct + "% Goal" : ""}</p>
       </div>
     </div>
   `).join("") || `<p class="text-xs text-slate-500 text-center py-4">No other performers with a count – everyone is already in the Top list</p>`;
@@ -2544,14 +2569,7 @@ function renderReports() {
 
   document.getElementById("zeroCount").textContent = `(${data.zeroPerformers.length})`;
   document.getElementById("zeroList").innerHTML = data.zeroPerformers.length
-    ? `<table class="w-full text-xs min-w-[300px]"><thead class="bg-slate-950/90"><tr>
-         <th class="px-2 py-2 text-left font-bold text-slate-400">#</th><th class="px-2 py-2 text-left font-bold text-slate-400">Name</th>
-         <th class="px-2 py-2 text-left font-bold text-slate-400">Dept</th><th class="px-2 py-2 text-left font-bold text-slate-400">Type</th>
-         <th class="px-2 py-2 text-right font-bold text-slate-400">Qty${data.zeroPerformers.some(z => z.target > 0) ? " / Target" : ""}</th></tr></thead><tbody>${
-        data.zeroPerformers.map((st, i) => `<tr data-staffid="${escapeHtml(st.id)}" class="border-t border-slate-800 cursor-pointer hover:bg-slate-800/60 transition">
-          <td class="px-2 py-2 text-slate-400 font-bold">${i + 1}</td><td class="px-2 py-2 font-bold text-white whitespace-nowrap">${escapeHtml(st.name)}</td>
-          <td class="px-2 py-2 text-slate-300 whitespace-nowrap">${escapeHtml(st.dept)}</td><td class="px-2 py-2 text-slate-400 whitespace-nowrap">${escapeHtml(typeLabel(st.type))}</td>
-          <td class="px-2 py-2 text-right font-mono font-extrabold text-rose-400">${qt(0, st.target)}</td></tr>`).join("")}</tbody></table>`
+    ? `<div class="flex flex-wrap gap-1.5">${data.zeroPerformers.map(st => `<span data-staffid="${escapeHtml(st.id)}" class="cursor-pointer inline-flex items-center gap-1 bg-slate-950/90 border border-slate-800 hover:bg-slate-800/70 rounded-lg px-2 py-1 text-[11px] text-white font-bold transition">${escapeHtml(st.name)}<span class="text-[9px] text-slate-400 font-semibold">${escapeHtml(st.dept)}</span>${st.target > 0 ? `<span class="text-[9px] text-rose-400 font-mono">0/${st.target}</span>` : ""}</span>`).join("")}</div>`
     : `<p class="text-xs text-emerald-400 text-center py-3">No zero performers 🎉</p>`;
 
   // Full ranking (lives in the "Full Staff Ranking" tab)
@@ -2596,7 +2614,6 @@ function renderReports() {
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-6 h-6 rounded-md flex items-center justify-center text-[12px] font-extrabold shrink-0 ${d.rk === 1 ? "bg-emerald-500 text-slate-950" : d.rk === 2 ? "bg-slate-300 text-slate-900" : d.rk === 3 ? "bg-orange-400 text-slate-950" : "bg-slate-800 text-slate-300"}">${d.rk}</span>
           <span class="font-bold text-white truncate">${escapeHtml(d.dept)}</span>
-          <span class="text-[11px] text-slate-400 whitespace-nowrap">(${d.staffCount})</span>
         </div>
         <span class="text-right leading-tight shrink-0">
           <span class="block font-extrabold text-sm font-mono ${dsm === "total" ? "text-emerald-300" : "text-white"}">${qtU(unit, d.total, d.deptTarget)}</span>
@@ -2604,7 +2621,7 @@ function renderReports() {
         </span>
       </div>
       <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden">
-        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-700" style="width: ${Math.round((dsm === "ach" ? Math.min(100, d.ach) : dm(d)) / dmax * 100)}%"></div>
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-700" style="width: ${noDeptTgt ? Math.round(d.total / Math.max(1, ...drs.map(x => x.total)) * 100) : (d.deptTarget > 0 ? Math.min(100, d.ach) : 0)}%"></div>
       </div>
     </div>
   `).join("") || `<p class="text-xs text-slate-500 text-center py-4">No sales logged yet</p>`;
@@ -2632,6 +2649,7 @@ function openEditDrive(id) {
   f.name.value = d.name; f.target.value = d.target; f.startDate.value = d.startDate; f.endDate.value = d.endDate;
   document.getElementById("editDriveUnit").textContent = d.unit;
   document.getElementById("editDriveType").textContent = d.type === "Count" ? "Count • Pcs" : d.type === "Amount" ? "Amount • ₹" : "Weight • Kg";
+  document.getElementById("editDriveSec").innerHTML = secTargetInputs(driveDepts(d), d.targets && d.targets.event && d.targets.event.sections);
   showFormError("editDriveError", "");
   document.getElementById("editDriveModal").classList.remove("hidden");
 }
@@ -2645,8 +2663,10 @@ document.getElementById("editDriveForm").addEventListener("submit", e => {
   if (endDate < startDate) return showFormError("editDriveError", "End date is before the start date.");
   if (state.drives.some(x => x.id !== d.id && driveKey(x.name, x.startDate) === driveKey(name, startDate)))
     return showFormError("editDriveError", "Another drive with this name already exists in that month.");
-  Object.assign(d, { name, target, startDate, endDate });
-  api("updateDrive", { id: d.id, name, target, startDate, endDate });
+  const evSec = readSecTargets(document.getElementById("editDriveSec")), t2 = { ...(d.targets || {}) };
+  if (Object.keys(evSec).length) t2.event = { ...(t2.event || {}), sections: evSec }; else if (t2.event) { const { sections, ...rest } = t2.event; if (Object.keys(rest).length) t2.event = rest; else delete t2.event; }
+  Object.assign(d, { name, target, startDate, endDate, targets: Object.keys(t2).length ? t2 : null });
+  api("updateDrive", { id: d.id, name, target, startDate, endDate, targets: d.targets || {} });
   document.getElementById("editDriveModal").classList.add("hidden");
   renderDrivesList(); renderDashboard(); renderEntryDriveSelect(); refreshMgrEntry(); renderReports();
 });
@@ -3504,7 +3524,8 @@ document.getElementById("addDriveForm").addEventListener("submit", async e => {
   const name = fd.get("name").trim().replace(/\s+/g, " ");
   const target = Number(fd.get("target")), type = fd.get("type");
   const tw = Number(fd.get("targetWeekday")) || 0, te = Number(fd.get("targetWeekend")) || 0;
-  const targets = (tw || te) ? { ...(tw ? { weekday: { total: tw } } : {}), ...(te ? { weekend: { total: te } } : {}) } : null;
+  const evSec = readSecTargets(document.getElementById("newDriveSec"), newDriveDepts);
+  const targets = (tw || te || Object.keys(evSec).length) ? { ...(tw ? { weekday: { total: tw } } : {}), ...(te ? { weekend: { total: te } } : {}), ...(Object.keys(evSec).length ? { event: { sections: evSec } } : {}) } : null;
   const startDate = fd.get("startDate") || TODAY_DATE;
   const endDate = fd.get("endDate") || getDateOffset(startDate, 30);
   if (!name || !target) return;
@@ -3777,10 +3798,10 @@ document.getElementById("mgrDept").addEventListener("change", async e => {
    DRIVE TARGETS MODAL (section-wise, weekday / weekend / specific dates)
    ====================================================================== */
 const tgInp = "w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-emerald-500";
-function ruleEditor(rule, depts, unit) {
+function ruleEditor(rule, depts, unit, whole) {
   const secs = (rule && rule.sections) || {};
   return `<div class="rule-ed space-y-2">
-    <label class="block"><span class="text-[10px] font-semibold text-slate-400">Store total / day (${escapeHtml(unit)})</span>
+    <label class="block"><span class="text-[10px] font-semibold text-slate-400">${whole ? "Store total for the whole event" : "Store total / day"} (${escapeHtml(unit)})</span>
       <input data-k="total" type="number" step="any" min="0" value="${rule && rule.total ? rule.total : ""}" placeholder="0" class="${tgInp}"></label>
     <p class="text-[10px] text-slate-500">or section-wise (gives departments and associates a target):</p>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${depts.map(d => `
@@ -3801,7 +3822,24 @@ function overrideRow(date, rule, depts, unit) {
   div.className = "ov-row rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2";
   div.innerHTML = `<div class="flex items-center gap-2"><input type="date" data-k="date" value="${date || ""}" class="${tgInp} flex-1"><button type="button" class="ov-del text-rose-400 hover:text-rose-300 font-bold px-2">✕</button></div>${ruleEditor(rule, depts, unit)}`;
   div.querySelector(".ov-del").addEventListener("click", () => div.remove());
+  const useEv = document.createElement("button"); useEv.type = "button"; useEv.textContent = "↑ Use these as the whole-event target";
+  useEv.className = "w-full text-[10px] font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-800/60 rounded-lg py-1.5 hover:bg-emerald-900/40 transition";
+  useEv.addEventListener("click", () => {
+    const r = readRule(div), box = document.getElementById("tgEvent"); if (!box) return;
+    box.querySelector('[data-k="total"]').value = (r && r.total) || "";
+    box.querySelectorAll('[data-k="sec"]').forEach(i => { i.value = (r && r.sections && r.sections[i.dataset.dept]) || ""; });
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  div.appendChild(useEv);
   return div;
+}
+function secTargetInputs(depts, values) {                                 // one box per section, for the whole event
+  return `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${depts.map(d => `<label class="block"><span class="text-[10px] font-bold text-emerald-300">${escapeHtml(d)}</span>
+    <input data-secdept="${escapeHtml(d)}" type="number" step="any" min="0" value="${values && values[d] ? values[d] : ""}" placeholder="0" class="${tgInp}"></label>`).join("")}</div>`;
+}
+function readSecTargets(box, allowed) {
+  const out = {}; box.querySelectorAll("[data-secdept]").forEach(i => { const v = Number(i.value); if (v > 0 && (!allowed || allowed.has(i.dataset.secdept))) out[i.dataset.secdept] = v; });
+  return out;
 }
 let targetsDriveId = null;
 function openTargetsModal(id) {
@@ -3809,15 +3847,16 @@ function openTargetsModal(id) {
   targetsDriveId = id;
   const t = d.targets || {}, depts = driveDepts(d), u = d.unit;
   document.getElementById("targetsTitle").textContent = `${d.name} – Daily Targets (${u})`;
-  const block = (icon, title, hint, idv, rule) => `<div class="rounded-xl border border-slate-800 p-3 space-y-2">
+  const block = (icon, title, hint, idv, rule, whole) => `<div class="rounded-xl border border-slate-800 p-3 space-y-2">
       <p class="text-xs font-extrabold text-white">${icon} ${title}</p>${hint ? `<p class="text-[10px] text-slate-500">${hint}</p>` : ""}
-      <div id="${idv}">${ruleEditor(rule, depts, u)}</div></div>`;
+      <div id="${idv}">${ruleEditor(rule, depts, u, whole)}</div></div>`;
   document.getElementById("targetsBody").innerHTML =
-    block("📅", "Weekdays (Mon–Fri)", "", "tgWeekday", t.weekday)
-    + block("🎉", "Weekend (Sat–Sun)", "Leave empty to use the weekday target.", "tgWeekend", t.weekend)
+    block("🎯", "Whole event (all days together)", "Shown only when the entire span is viewed. Give each section its target for the full event here.", "tgEvent", t.event, true)
+    + block("📅", "Weekdays (Mon–Fri)", "Every Mon–Fri that has no specific date below.", "tgWeekday", t.weekday)
+    + block("🎉", "Weekend (Sat–Sun)", "Every Sat–Sun that has no specific date below. Leave empty to use the weekday target.", "tgWeekend", t.weekend)
     + `<div class="rounded-xl border border-slate-800 p-3 space-y-2">
         <p class="text-xs font-extrabold text-white">📌 Specific dates</p>
-        <p class="text-[10px] text-slate-500">Overrides weekday / weekend for that exact day (e.g. festival day, or a different kg for one day).</p>
+        <p class="text-[10px] text-slate-500">Applies to that exact day only (e.g. one Sunday or a festival day). Other days are not affected.</p>
         <div id="tgDates" class="space-y-2"></div>
         <button id="tgAddDate" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 py-2 rounded-xl text-xs font-bold transition">+ Add date</button>
       </div>`;
@@ -3829,11 +3868,12 @@ function openTargetsModal(id) {
 document.getElementById("targetsCancel").addEventListener("click", () => document.getElementById("targetsModal").classList.add("hidden"));
 document.getElementById("targetsSave").addEventListener("click", () => {
   const d = state.drives.find(x => x.id === targetsDriveId); if (!d) return;
-  const t = {}, wd = readRule(document.getElementById("tgWeekday")), we = readRule(document.getElementById("tgWeekend")), dates = {};
+  const t = {}, ev = readRule(document.getElementById("tgEvent")), wd = readRule(document.getElementById("tgWeekday")), we = readRule(document.getElementById("tgWeekend")), dates = {};
   document.querySelectorAll("#tgDates .ov-row").forEach(row => {
     const dt = row.querySelector('[data-k="date"]').value, r = readRule(row);
     if (dt && r) dates[dt] = r;
   });
+  if (ev) t.event = ev;
   if (wd) t.weekday = wd;
   if (we) t.weekend = we;
   if (Object.keys(dates).length) t.dates = dates;
@@ -3890,6 +3930,7 @@ function boot() {
   const fromCache = LIVE && loadSnapFromCache();   // saved copy of staff / drives / entries: the page and the login list work instantly, even offline
   state.currentStaff = loadSession();   // stay signed in after browser/tab is closed
   renderDeptChips("newDriveDepts", newDriveDepts);
+  document.getElementById("newDriveSec").innerHTML = secTargetInputs(DEPARTMENTS, null);
   initMgrEntry();
   document.getElementById("headerSubtitle").textContent = `Live Campaign & Floor Tracker • ${formatDisplayDate(TODAY_DATE)}`;
   document.getElementById("entryDate").value = TODAY_DATE;
@@ -4679,7 +4720,6 @@ function drawTopImage() {
     if (first) T("🏆", 176, y + 18, 34, "#fbbf24", "700", "center");
     T(r.name, 190, y + 32, 28, "#fff", "800", "left", 330);
     g.font = `700 17px ${F}`; const dw = g.measureText(r.dept).width + 20; rr(190, y + 52, dw, 26, 7); g.fillStyle = "#1e293b"; g.fill(); T(r.dept, 200, y + 66, 17, "#cbd5e1", "700");
-    T(`${r.entries} entr${r.entries === 1 ? "y" : "ies"}`, 190 + dw + 12, y + 66, 17, "#94a3b8", "600");
     const big = unit === "₹" ? "₹" + inr(r.achieved) : inr(r.achieved);
     T(big, W - 62, y + 30, first ? 44 : 38, first ? "#fcd34d" : "#6ee7b7", "900", "right");
     if (r.target > 0) {
@@ -4788,7 +4828,7 @@ function drawDeptImage() {
     const y = 170 + i * rowH, first = r.rk === 1, bar = BAR[r.rk - 1] || DEF;
     rr(30, y, W - 60, rowH - 14, 24); g.fillStyle = first ? "#183a2f" : "#071019"; g.fill(); g.strokeStyle = first ? "rgba(52,211,153,.8)" : "rgba(51,65,85,.9)"; g.lineWidth = 2; g.stroke();
     if (r.rk <= 3) E(MED[r.rk - 1], 82, y + 40, 46); else { rr(58, y + 18, 48, 48, 24); g.fillStyle = "#1e293b"; g.fill(); T(r.rk, 82, y + 43, 26, "#6ee7b7", "900", "center"); }
-    T(r.dept, 130, y + 34, 32, "#fff", "800", "left", 400); T(`${r.staffCount} associates`, 130, y + 68, 19, "#94a3b8", "600");
+    T(r.dept, 130, y + 34, 32, "#fff", "800", "left", 400);
     let vx = W - 62;
     if (r.deptTarget > 0) { const tt = "/ " + (d.unit === "₹" ? "₹" + inr(r.deptTarget) : inr(r.deptTarget)); T(tt, vx, y + 34, 24, "#94a3b8", "800", "right"); g.font = `800 24px ${F}`; vx -= g.measureText(tt).width + 10; }
     T(d.unit === "₹" ? "₹" + inr(r.total) : inr(r.total), vx, y + 32, 38, d.mode === "total" ? "#6ee7b7" : "#fff", "900", "right", 300);
@@ -4796,7 +4836,8 @@ function drawDeptImage() {
     g.font = `800 20px ${F}`; const w2 = ac ? g.measureText(ac).width + 22 : 0, w1 = g.measureText(sh).width + 22;
     [[ac, W - 62 - w2, w2, d.mode === "ach"], [sh, W - 62 - w2 - 10 - w1, w1, d.mode === "share"]].forEach(c => { if (!c[0]) return; rr(c[1], y + 52, c[2], 30, 9); g.fillStyle = c[3] ? "rgba(52,211,153,.28)" : "#1e293b"; g.fill(); if (c[3]) { g.strokeStyle = "#34d399"; g.lineWidth = 2; g.stroke(); } T(c[0], c[1] + c[2] / 2, y + 68, 20, c[3] ? "#a7f3d0" : "#cbd5e1", "800", "center"); });
     rr(130, y + 88, W - 192, 10, 5); g.fillStyle = "rgba(148,163,184,.2)"; g.fill();
-    const bw = Math.max(10, (W - 192) * dm(r) / mx), gr = g.createLinearGradient(130, 0, 130 + bw, 0); gr.addColorStop(0, bar[0]); gr.addColorStop(1, bar[1]); rr(130, y + 88, bw, 10, 5); g.fillStyle = gr; g.fill();
+    const anyT = d.rows.some(x => x.deptTarget > 0), bp = anyT ? (r.deptTarget > 0 ? Math.min(100, r.ach) : 0) : r.total / Math.max(1, ...d.rows.map(x => x.total)) * 100;   // the line shows achievement against the section target
+    if (bp > 0) { const bw = Math.max(10, (W - 192) * bp / 100), gr = g.createLinearGradient(130, 0, 130 + bw, 0); gr.addColorStop(0, bar[0]); gr.addColorStop(1, bar[1]); rr(130, y + 88, bw, 10, 5); g.fillStyle = gr; g.fill(); }
   });
   const fy = 170 + n * rowH + 6;
   T(`Store total: ${deptValTxt(d.unit, d.storeTotal)}${d.storeTarget > 0 ? ` of ${deptValTxt(d.unit, d.storeTarget)} (${Math.round(d.storeTotal / d.storeTarget * 100)}%)` : ""}`, W / 2, fy + 22, 26, "#fde68a", "800", "center", W - 80);
