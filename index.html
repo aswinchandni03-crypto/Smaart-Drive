@@ -91,7 +91,7 @@
   .pd-lab { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; line-height: 1.12; }
   .pd-lab b { display: block; max-width: 100%; font-size: 12px; font-size: 3.5cqw; font-weight: 900; overflow-wrap: anywhere; }
   .pd-lab span { display: block; font-size: 10px; font-size: 2.9cqw; font-weight: 800; opacity: .8; }
-  .pd-lab em { display: block; font-style: normal; font-size: 12px; font-size: 3.7cqw; font-weight: 900; margin-top: 1px; }
+  .pd-lab em { display: block; font-style: normal; font-size: 12px; font-size: 4.8cqw; font-weight: 900; margin-top: 1px; }
   .wf-panel { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; padding: 14px 10px 10px; border-radius: 18px; border: 1px solid rgba(251,191,36,.45); background: radial-gradient(circle at 50% 0%, rgba(251,191,36,.30), rgba(15,23,42,0) 72%); }
   .wf-item { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
   .wf-tag { font-size: 10px; letter-spacing: .14em; font-weight: 900; color: #fcd34d; } .wf-name { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.15; } .wf-sub { font-size: 12px; font-weight: 700; color: #6ee7b7; margin-top: 2px; }
@@ -611,6 +611,8 @@
             </div>
           </div>
 
+          <div id="dashKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+
           <!-- Advanced date picker -->
           <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-3">
             <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
@@ -677,8 +679,9 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           <!-- Bar chart -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h3 class="text-sm font-bold text-white">Achievement Timeline</h3>
@@ -690,15 +693,15 @@
           </div>
 
           <!-- Dept + Staff -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div class="lg:col-span-5 space-y-3">
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white">Department Breakdown</h3>
+                <div><h3 class="text-sm font-bold text-white">Department Breakdown</h3><p class="text-[10px] text-slate-400">Same ranking as the leaderboard • tap to filter staff</p></div>
                 <button id="resetDeptFilter" class="hidden text-[11px] text-emerald-400 hover:underline font-semibold">Show All</button>
               </div>
-              <div id="deptCards" class="space-y-2"></div>
+              <div id="deptCards" class="space-y-3"></div>
             </div>
-            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
+          </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-white">Staff Target / Achieved</h3>
@@ -706,9 +709,8 @@
                 </div>
                 <span id="staffCountBadge" class="text-[10px] sm:text-[11px] font-semibold bg-slate-800 text-slate-300 px-2 py-1 rounded-lg">0</span>
               </div>
-              <div id="staffPerformance" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
+              <div id="staffPerformance" class="grid grid-cols-1 lg:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
-          </div>
         </div>
       </div>
     </div>
@@ -2527,7 +2529,7 @@ function renderReports() {
             <p class="text-[10px] text-slate-400 truncate"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${escapeHtml(st.dept)}</span> <span class="ml-1">${sub}</span></p>
           </div>
           <div class="shrink-0 text-right leading-tight min-w-[64px]">
-            <p class="font-black font-mono ${first ? "text-amber-300 text-2xl" : "text-emerald-300 text-xl"}"><span data-topn="${st.achieved}" data-pre="${unit === "₹" ? "₹" : ""}">${big}</span></p>
+            <p class="font-black font-mono ${first ? "text-amber-300 text-3xl" : "text-emerald-300 text-2xl"}"><span data-topn="${st.achieved}" data-pre="${unit === "₹" ? "₹" : ""}">${big}</span></p>
             ${st.target > 0 ? `<p class="mt-0.5"><span class="inline-block text-[12px] font-black px-1.5 py-px rounded-md border ${chipCls(st.pct)}">${st.pct}%</span></p>
             <p class="text-[10px] text-slate-400 font-semibold mt-0.5">of ${unit === "₹" ? "₹" + inr(st.target) : inr(st.target)}</p>` : ``}
           </div>
@@ -3071,6 +3073,29 @@ function renderDedicatedDashboard() {
     ? `₹${requiredRunRate.toLocaleString()}/d` : `${requiredRunRate}/d`;
   document.getElementById("dashSpanProgressLabel").textContent = `Overall Span Progress (${spanPct}%)`;
   document.getElementById("dashSpanProgressNumbers").textContent = `${formatValue(drive.unit, spanTotal)} / ${formatValue(drive.unit, drive.target)}`;
+  {
+    const startD = drive.startDate, lastD = TODAY_DATE < drive.endDate ? TODAY_DATE : drive.endDate;
+    const elapsed = Math.max(1, getDaysBetween(startD, lastD) + 1);
+    const eligible = state.staffList.filter(x => driveDepts(drive).includes(x.dept)).length;
+    const activeP = new Set(allDriveEntries.filter(e => e.value > 0).map(e => e.staffId)).size;
+    const evT = Math.max(Number(drive.target) || 0, 0) || storeTargetOver(drive, driveDates(drive));
+    const bal = Math.max(0, evT - spanTotal), reqD = Math.ceil(bal / Math.max(1, daysRemaining));
+    const fv = v => formatValue(drive.unit, Math.round(v * 10) / 10);
+    const tile = (ic, label, val, sub, cls) => `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 flex flex-col justify-between min-h-[88px]">
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-400">${ic} ${label}</p>
+        <p class="text-xl sm:text-2xl font-black leading-tight ${cls || "text-white"}">${val}</p>
+        <p class="text-[10px] text-slate-500 leading-tight">${sub || "&nbsp;"}</p></div>`;
+    document.getElementById("dashKpis").innerHTML = [
+      tile("🎯", "Event Target", fv(evT), "campaign target", "text-amber-300"),
+      tile("✅", "Achieved", fv(spanTotal), spanPct + "% of target", theme.accentText),
+      tile("⏳", "Balance", fv(bal), daysRemaining + " days left", "text-rose-300"),
+      tile("📊", "Required Daily", fv(reqD) + " / day", "to meet Event Target", "text-sky-300"),
+      tile("📈", "Avg Daily Count", fv(spanTotal / elapsed), "over " + elapsed + " days so far"),
+      tile("👤", "Avg Per Person", eligible ? fv(spanTotal / eligible) : "–", "total ÷ " + eligible + " associates"),
+      tile("🧑‍💼", "Avg Per Active Person", activeP ? fv(spanTotal / activeP) : "–", activeP + " of " + eligible + " have entries"),
+      tile("📅", "Avg Per Person / Day", eligible ? fv(spanTotal / elapsed / eligible) : "–", "daily average per associate")
+    ].join("");
+  }
   const bar = document.getElementById("dashSpanBar");
   bar.style.width = `${spanPct}%`;
   bar.className = `h-2 rounded-full transition-all duration-500 bg-gradient-to-r ${theme.bar}`;
@@ -3179,32 +3204,34 @@ function renderDedicatedDashboard() {
     });
   });
 
-  // Department cards
+  // Department cards (same data + look as the leaderboard ranking)
+  const kDates = dateSet === null ? driveDates(drive) : dateSet;
   const deptCards = driveDepts(drive).map(deptName => {
     const deptEntries = filtered.filter(e => (e.targetDept || e.staffDept) === deptName);
     const total = deptEntries.reduce((s, e) => s + e.value, 0);
-    const staffInDept = state.staffList.filter(st => st.dept === deptName);
-    const activeCount = new Set(deptEntries.map(e => e.staffId)).size;
-    const sharePct = filteredTotal > 0 ? Math.round((total / filteredTotal) * 100) : 0;
-    return { dept: deptName, total, staffCount: staffInDept.length, activeCount, sharePct };
-  });
+    const deptTarget = deptTargetOver(drive, deptName, kDates);
+    return { dept: deptName, total, deptTarget, ach: deptTarget > 0 ? Math.round(total / deptTarget * 100) : 0, sharePct: filteredTotal > 0 ? total / filteredTotal * 100 : 0 };
+  }).filter(d => d.total > 0 || d.deptTarget > 0).sort((a, b) => b.total - a.total || b.deptTarget - a.deptTarget);
+  { let r = 0, pv = null; deptCards.forEach(d => { if (d.total !== pv) { r++; pv = d.total; } d.rk = r; }); }
+  const noDT = !deptCards.some(d => d.deptTarget > 0), dMaxT = Math.max(1, ...deptCards.map(d => d.total));
   document.getElementById("deptCards").innerHTML = deptCards.map(dc => {
     const isSel = state.selectedDashDept === dc.dept;
-    return `<div data-dept="${dc.dept}" class="dept-card p-3 rounded-xl border cursor-pointer transition ${isSel ? "bg-slate-800 border-emerald-500" : "bg-slate-900 border-slate-800 hover:border-slate-700"}">
-      <div class="flex items-center justify-between mb-1.5 gap-2">
+    return `<div data-dept="${escapeHtml(dc.dept)}" class="dept-card space-y-1.5 cursor-pointer rounded-xl p-2 transition border ${isSel ? "bg-slate-800 border-emerald-500" : "border-transparent hover:bg-slate-800/50"}">
+      <div class="flex items-center justify-between text-xs gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="font-bold text-sm text-white">${dc.dept}</span>
-          <span class="text-[11px] text-slate-400 whitespace-nowrap">(${dc.activeCount}/${dc.staffCount})</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center text-[12px] font-extrabold shrink-0 ${dc.rk === 1 ? "bg-emerald-500 text-slate-950" : dc.rk === 2 ? "bg-slate-300 text-slate-900" : dc.rk === 3 ? "bg-orange-400 text-slate-950" : "bg-slate-800 text-slate-300"}">${dc.rk}</span>
+          <span class="font-bold text-white truncate">${escapeHtml(dc.dept)}</span>
         </div>
-        <span class="text-xs font-extrabold ${theme.accentText} text-right whitespace-nowrap">
-          ${formatValue(drive.unit, dc.total)} <span class="text-slate-500 font-normal">(${dc.sharePct}%)</span>
+        <span class="text-right leading-tight shrink-0">
+          <span class="block font-extrabold text-sm font-mono text-emerald-300">${qtU(drive.unit, dc.total, dc.deptTarget)}</span>
+          <span class="block mt-0.5"><span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border bg-slate-800 text-slate-300 border-slate-700">Share ${Math.round(dc.sharePct)}%</span>${dc.deptTarget > 0 ? ` <span class="inline-block text-[11px] font-black px-1.5 py-px rounded-md border bg-slate-800 text-slate-300 border-slate-700">Ach ${dc.ach}%</span>` : ""}</span>
         </span>
       </div>
-      <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
-        <div class="bg-gradient-to-r ${theme.bar} h-2 rounded-full transition-all duration-500" style="width: ${dc.sharePct}%"></div>
+      <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-700" style="width: ${noDT ? Math.round(dc.total / dMaxT * 100) : (dc.deptTarget > 0 ? Math.min(100, dc.ach) : 0)}%"></div>
       </div>
     </div>`;
-  }).join("");
+  }).join("") || `<p class="text-xs text-slate-500 text-center py-4">No counts yet</p>`;
   document.querySelectorAll(".dept-card").forEach(c => {
     c.addEventListener("click", () => {
       const d = c.dataset.dept;
@@ -4009,6 +4036,12 @@ function niceMax(m) {
   const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
+function niceAxis(m) {   // axis follows the highest value: fine step, ~5 gridlines
+  if (!(m > 0)) return { max: 5, step: 1 };
+  const raw = m * 1.06 / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  return { max: Math.max(step, Math.ceil(m * 1.02 / step) * step), step };
+}
 function computeSales(drive) {
   const cfg = salesCfg(drive);
   const list = state.sales.filter(s => s.driveId === drive.id).sort((a, b) => a.date.localeCompare(b.date));
@@ -4018,36 +4051,43 @@ function computeSales(drive) {
   const days = list.length ? getDateRange(list[0].date, list[list.length - 1].date).map(dt =>
     byDate[dt] ? { date: dt, qty: byDate[dt].qty, value: byDate[dt].value, has: true, id: byDate[dt].id } : { date: dt, qty: 0, value: 0, has: false }) : [];
   const qty = days.reduce((n, x) => n + x.qty, 0), value = days.reduce((n, x) => n + x.value, 0), n = days.length;
-  const tgtVal = perDayVal * n, tgtQty = cfg.unitsPerDay * n;
+  const evQty = (drive.unit !== "₹" && Number(drive.target) > 0) ? Number(drive.target) : cfg.unitsPerDay * totalDays;   // event units = the drive's campaign target
+  const qtyFromDrive = drive.unit !== "₹" && Number(drive.target) > 0;
+  const tgtVal = perDayVal * n, tgtQty = Math.round(evQty / totalDays * n);
+  const assoc = state.staffList.filter(x => driveDepts(drive).includes(x.dept)).length;
   const balance = Math.max(0, cfg.valueTarget - value);
   const daysLeft = Math.max(0, getDaysBetween(TODAY_DATE, cfg.endDate));
-  return { cfg, days, n, qty, value, perDayVal, totalDays, tgtVal, tgtQty, balance, daysLeft,
+  const balanceQty = Math.max(0, evQty - qty);
+  return { cfg, days, n, qty, value, perDayVal, totalDays, tgtVal, tgtQty, balance, daysLeft, evQty, qtyFromDrive, assoc, balanceQty,
+           avgQty: n ? qty / n : 0, avgVal: n ? value / n : 0, perPersonQty: assoc ? qty / assoc : 0, perPersonVal: assoc ? value / assoc : 0,
+           requiredQty: daysLeft > 0 ? Math.ceil(balanceQty / daysLeft) : balanceQty,
            required: daysLeft > 0 ? balance / daysLeft : balance,
            evAch: cfg.valueTarget ? value / cfg.valueTarget * 100 : null,
            qtyAch: tgtQty ? qty / tgtQty * 100 : null,
            salesAch: tgtVal ? value / tgtVal * 100 : null };
 }
-function salesChartSVG(days) {
+function salesChartSVG(days, key, color) {
+  key = key || "value"; color = color || ["#2447a6", "#0b2a6b", "#dc2626"];
   const n = days.length, slot = 46, padL = 54, padR = 14, padT = 34, padB = 48, H = 300;
   const W = Math.max(520, n * slot + padL + padR), innerW = W - padL - padR, innerH = H - padT - padB;
-  const maxV = niceMax(Math.max(0, ...days.map(d => d.value)));
+  const ax = niceAxis(Math.max(0, ...days.map(d => d[key]))), maxV = ax.max;
   const sl = innerW / n, bw = Math.min(34, sl * 0.62), y = v => padT + innerH - (v / maxV) * innerH;
   let grid = "", bars = "", lbls = "", xl = "", pts = [];
-  for (let i = 0; i <= 5; i++) {
-    const v = maxV / 5 * i, yy = y(v);
+  for (let v = 0; v <= maxV + 1e-9; v += ax.step) {
+    const yy = y(v);
     grid += `<line x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="#e2e8f0"/><text x="${padL - 6}" y="${yy + 3}" text-anchor="end" font-size="10" fill="#475569">${inr(v)}</text>`;
   }
   days.forEach((d, i) => {
-    const cx = padL + sl * i + sl / 2, yy = y(d.value);
-    bars += `<rect x="${cx - bw / 2}" y="${yy}" width="${bw}" height="${Math.max(0, padT + innerH - yy)}" rx="3" fill="url(#salesBar)"/>`;
+    const cx = padL + sl * i + sl / 2, yy = y(d[key]);
+    bars += `<rect x="${cx - bw / 2}" y="${yy}" width="${bw}" height="${Math.max(0, padT + innerH - yy)}" rx="3" fill="url(#salesBar_${key})"/>`;
     pts.push([cx, yy]);
-    if (n <= 24 && d.value > 0) lbls += `<text x="${cx}" y="${yy - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${inr(d.value)}</text>`;
+    if (n <= 24 && d[key] > 0) lbls += `<text x="${cx}" y="${yy - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${inr(d[key])}</text>`;
     xl += `<text transform="translate(${cx},${H - padB + 14}) rotate(-45)" text-anchor="end" font-size="10" fill="#334155">${d.date.slice(8)}/${d.date.slice(5, 7)}</text>`;
   });
-  const line = pts.length > 1 ? `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#dc2626" stroke-width="2"/>` : "";
-  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#dc2626"/>`).join("");
+  const line = pts.length > 1 ? `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${color[2]}" stroke-width="2"/>` : "";
+  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${color[2]}"/>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="salesBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2447a6"/><stop offset="1" stop-color="#0b2a6b"/></linearGradient></defs>
+    <defs><linearGradient id="salesBar_${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color[0]}"/><stop offset="1" stop-color="${color[1]}"/></linearGradient></defs>
     ${grid}<line x1="${padL}" x2="${padL}" y1="${padT}" y2="${padT + innerH}" stroke="#94a3b8"/>${bars}${line}${dots}${lbls}${xl}</svg>`;
 }
 function renderSales() {
@@ -4072,11 +4112,14 @@ function renderSales() {
         <p class="text-[11px] text-red-100">System sales data only • staff entries are not used</p></div>
       <div class="text-right"><p class="text-base font-extrabold text-[#0b2a6b]">${escapeHtml(drive.name)}</p>
         <p class="text-[11px] text-slate-500">${formatDisplayDate(cfg.startDate)} → ${formatDisplayDate(cfg.endDate)} • ${c.totalDays} days</p></div></div>`;
+  const hasU = c.evQty > 0;
   const targetBar = `<div class="rounded-2xl bg-[#0b2a6b] text-white px-4 py-3 grid grid-cols-2 gap-3 items-center">
       <div class="flex items-center gap-2.5"><span class="text-3xl">🎯</span><div><p class="text-[13px] font-bold text-sky-100">Event Target</p>
-        <p class="text-lg sm:text-2xl font-black text-yellow-300">${cfg.valueTarget ? "₹" + inr(cfg.valueTarget) : "Not set"}</p></div></div>
-      <div class="flex items-center gap-2.5 border-l border-white/30 pl-3"><span class="text-3xl">🛒</span><div><p class="text-[13px] font-bold text-sky-100">Per Day Target</p>
-        <p class="text-sm sm:text-xl font-black text-yellow-300">${cfg.unitsPerDay ? inr(cfg.unitsPerDay) + " Units" : "– Units"} <span class="text-white/50">|</span> ${c.perDayVal ? "₹" + inr(c.perDayVal) : "–"}</p></div></div></div>`;
+        <p class="text-lg sm:text-2xl font-black text-yellow-300">${cfg.valueTarget ? "₹" + inr(cfg.valueTarget) : "Not set"}</p>
+        ${hasU ? `<p class="text-sm sm:text-base font-extrabold text-white">🛒 ${inr(c.evQty)} Units <span class="text-[10px] font-semibold text-sky-200">${c.qtyFromDrive ? "(drive target)" : "(" + inr(cfg.unitsPerDay) + " × " + c.totalDays + " days)"}</span></p>` : ""}</div></div>
+      <div class="flex items-center gap-2.5 border-l border-white/30 pl-3"><span class="text-3xl">📊</span><div><p class="text-[13px] font-bold text-sky-100">Required Daily Sales <span class="text-[10px] font-semibold text-sky-200">(to meet Event Target)</span></p>
+        <p class="text-lg sm:text-2xl font-black text-yellow-300">${cfg.valueTarget ? "₹" + inr(c.required, 2) : "–"}</p>
+        ${hasU ? `<p class="text-sm sm:text-base font-extrabold text-white">📦 ${inr(c.requiredQty)} Units / day</p>` : ""}</div></div></div>`;
 
   if (!c.days.length) {
     dash.innerHTML = `<div class="rounded-3xl bg-gradient-to-br from-blue-50 via-white to-red-50 border border-blue-100 p-3 sm:p-4 space-y-3 text-slate-900">${header}${targetBar}
@@ -4104,8 +4147,12 @@ function renderSales() {
         <div><p class="text-sm font-extrabold text-slate-900">Days Remaining</p><p class="text-4xl font-black text-[#d5121f] leading-none mt-1">${c.daysLeft}</p></div></div>
       <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3"><p class="text-sm font-extrabold text-slate-900">🎯 Balance to Achieve</p>
         <p class="mt-1.5 rounded-full bg-[#d5121f] text-white text-lg sm:text-xl font-black text-center py-1.5">${cfg.valueTarget ? "₹" + inr(c.balance, 2) : "–"}</p></div>
-      <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3"><p class="text-sm font-extrabold text-slate-900">📊 Required Daily Sales <span class="font-semibold text-slate-500 text-[11px]">(to meet Event Target)</span></p>
-        <p class="mt-1.5 rounded-full bg-[#0b2a6b] text-white text-lg sm:text-xl font-black text-center py-1.5">${cfg.valueTarget ? "₹" + inr(c.required, 2) : "–"}</p></div></div>`;
+      <div class="rounded-2xl bg-white border border-blue-100 shadow-sm p-3"><p class="text-sm font-extrabold text-[#0b2a6b]">📈 Current Averages <span class="font-semibold text-slate-500 text-[11px]">(${c.n} days • ${inr(c.assoc)} associates)</span></p>
+        <div class="grid grid-cols-2 gap-1.5 mt-2 text-center">
+          <div class="rounded-xl bg-amber-100 p-1.5"><p class="text-[10px] font-bold text-slate-600">Avg Qty / Day</p><p class="text-base font-black text-slate-900">${inr(Math.round(c.avgQty))}</p></div>
+          <div class="rounded-xl bg-amber-100 p-1.5"><p class="text-[10px] font-bold text-slate-600">Avg Value / Day</p><p class="text-base font-black text-slate-900">₹${inr(Math.round(c.avgVal))}</p></div>
+          <div class="rounded-xl bg-emerald-100 p-1.5"><p class="text-[10px] font-bold text-slate-600">Avg Qty / Person</p><p class="text-base font-black text-slate-900">${c.assoc ? c.perPersonQty.toFixed(1) : "–"}</p></div>
+          <div class="rounded-xl bg-emerald-100 p-1.5"><p class="text-[10px] font-bold text-slate-600">Avg Sales / Person</p><p class="text-base font-black text-slate-900">${c.assoc ? "₹" + inr(Math.round(c.perPersonVal)) : "–"}</p></div></div></div></div>`;
 
   const edit = managerUnlocked;
   const rowsHtml = c.days.map(x => `<tr ${x.has && edit ? `data-saledate="${x.date}"` : ""} class="border-t border-slate-200 ${x.has ? "" : "bg-rose-50"} ${edit ? "cursor-pointer hover:bg-blue-50" : ""}">
@@ -4119,7 +4166,9 @@ function renderSales() {
       <tfoot class="sticky bottom-0 bg-yellow-300 font-extrabold"><tr><td class="px-2 py-2 text-center">Total (${c.n} Days)</td><td class="px-2 py-2 text-center">${inr(c.qty)}</td><td class="px-2 py-2 text-right font-mono">₹${inr(c.value, 2)}</td>${edit ? "<td></td>" : ""}</tr></tfoot></table></div></div>`;
   const chart = `<div class="rounded-2xl bg-white border border-slate-300 shadow-sm p-3 space-y-2">
       <p class="mx-auto w-fit rounded-xl bg-[#0b2a6b] text-white font-extrabold text-sm px-5 py-1.5">Daily Sales Trend (Value ₹)</p>
-      <div class="overflow-x-auto">${salesChartSVG(c.days)}</div></div>`;
+      <div class="overflow-x-auto">${salesChartSVG(c.days, "value")}</div>
+      <p class="mx-auto w-fit rounded-xl bg-emerald-700 text-white font-extrabold text-sm px-5 py-1.5">Daily Count Trend (Units)</p>
+      <div class="overflow-x-auto">${salesChartSVG(c.days, "qty", ["#10b981", "#047857", "#f59e0b"])}</div></div>`;
 
   dash.innerHTML = `<div class="rounded-3xl bg-gradient-to-br from-blue-50 via-white to-red-50 border border-blue-100 p-3 sm:p-4 space-y-3 text-slate-900">
       ${header}${targetBar}
@@ -4285,12 +4334,14 @@ function drawSalesImage() {
   box(66, 170, 1084, 102, 42, NAVY);
   g.strokeStyle = "#fff"; g.lineWidth = 5; [30, 19].forEach(r => { g.beginPath(); g.arc(158, 221, r, 0, Math.PI * 2); g.stroke(); });
   g.fillStyle = "#fff"; g.beginPath(); g.arc(158, 221, 6, 0, Math.PI * 2); g.fill();
-  T("Event Target", 247, 195, 30, "#fff", "700");
-  T(cfg.valueTarget ? "₹" + inr(cfg.valueTarget) : "Not set", 245, 241, 50, YEL, "900", "left", 320);
+  T("Event Target", 247, 184, 26, "#fff", "700");
+  T(cfg.valueTarget ? "₹" + inr(cfg.valueTarget) : "Not set", 245, 218, 42, YEL, "900", "left", 320);
+  if (c.evQty > 0) T(`🛒 ${inr(c.evQty)} Units`, 247, 250, 24, "#fff", "800", "left", 320);
   g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(580, 192, 3, 62);
-  E("🛒", 686, 222, 62);
-  T("Per Day Target", 772, 195, 30, "#fff", "700");
-  T(`${cfg.unitsPerDay ? inr(cfg.unitsPerDay) + " Units" : "– Units"}  |  ${c.perDayVal ? "₹" + inr(c.perDayVal) : "–"}`, 756, 240, 44, YEL, "900", "left", 385);
+  E("📊", 660, 222, 58);
+  T("Required Daily Sales (to meet Event Target)", 722, 184, 21, "#fff", "700", "left", 400);
+  T(cfg.valueTarget ? "₹" + inr(c.required, 2) : "–", 722, 218, 42, YEL, "900", "left", 400);
+  if (c.evQty > 0) T(`📦 ${inr(c.requiredQty)} Units / day`, 722, 250, 24, "#fff", "800", "left", 400);
 
   // donut
   box(5, 300, 335, 392, 38, "#fff", "#dbe6f5");
@@ -4323,9 +4374,12 @@ function drawSalesImage() {
   box(840, 425, 370, 128, 28, "#fde8ea", "#f3c4c8");
   E("🎯", 884, 462, 46); T("Balance to Achieve", 1050, 462, 30, "#111", "800", "center", 250);
   box(862, 490, 326, 52, 26, "#e11919"); T(cfg.valueTarget ? "₹" + inr(c.balance, 2) : "–", 1025, 517, 38, "#fff", "900", "center", 300);
-  box(840, 563, 370, 135, 28, "#fde8ea", "#f3c4c8");
-  E("📊", 884, 596, 46); T("Required Daily Sales", 1050, 590, 30, "#111", "800", "center", 250); T("(to meet Event Target)", 1050, 618, 22, "#333", "600", "center", 250);
-  box(862, 638, 326, 52, 26, NAVY); T(cfg.valueTarget ? "₹" + inr(c.required, 2) : "–", 1025, 665, 38, "#fff", "900", "center", 300);
+  box(840, 563, 370, 135, 28, "#fff", "#dbe6f5");
+  T(`📈 Current Averages (${c.n} days • ${inr(c.assoc)} associates)`, 1025, 582, 18, "#0b2a6b", "800", "center", 340);
+  [["Avg Qty / Day", inr(Math.round(c.avgQty)), 856, 596, "#fef3c7"], ["Avg Value / Day", "₹" + inr(Math.round(c.avgVal)), 1030, 596, "#fef3c7"],
+   ["Avg Qty / Person", c.assoc ? c.perPersonQty.toFixed(1) : "–", 856, 649, "#d1fae5"], ["Avg Sales / Person", c.assoc ? "₹" + inr(Math.round(c.perPersonVal)) : "–", 1030, 649, "#d1fae5"]].forEach(q => {
+    box(q[2], q[3], 166, 48, 12, q[4]); T(q[0], q[2] + 83, q[3] + 13, 14, "#475569", "700", "center", 156); T(q[1], q[2] + 83, q[3] + 33, 22, "#111", "900", "center", 156);
+  });
 
   // table
   const MAXR = 22, shown = c.days.slice(-MAXR), rowH = Math.min(35, 428 / shown.length), fs = Math.min(21, Math.floor(rowH * 0.62));
@@ -4347,31 +4401,35 @@ function drawSalesImage() {
   T("₹" + inr(c.value, 2), 500, ty + 23, 24, "#111", "900", "right", 185);
   if (c.days.length > MAXR) T(`Last ${MAXR} days shown • totals cover all ${c.n} days`, 264, ty + 66, 15, "#555", "600", "center");
 
-  // chart
+  // charts (sales value on top, count below) - axis follows the highest day
   box(526, 728, 682, 530, 26, "#fff", "#dbe6f5");
-  box(668, 742, 408, 50, 22, NAVY); T("Daily Sales Trend (Value ₹)", 872, 767, 27, "#fff", "800", "center", 380);
-  const L = 612, Rr = 1190, Tp = 842, Bt = 1150, n = c.days.length, maxV = niceMax(Math.max(0, ...c.days.map(d => d.value)));
-  const yv = v => Bt - (v / maxV) * (Bt - Tp);
-  for (let i = 0; i <= 5; i++) {
-    const v = maxV / 5 * i, yy = yv(v);
-    g.strokeStyle = "#dcdcdc"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, yy); g.lineTo(Rr, yy); g.stroke();
-    T(inr(v), L - 8, yy, 19, "#333", "500", "right");
-  }
-  g.strokeStyle = "#444"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Tp - 8); g.lineTo(L, Bt); g.lineTo(Rr, Bt); g.stroke();
-  const sl = (Rr - L - 6) / n, bw = Math.min(46, sl * 0.62), pts = [];
-  c.days.forEach((d, i) => {
-    const x = L + 4 + sl * i + sl / 2, y = yv(d.value);
-    const gr = g.createLinearGradient(0, y, 0, Bt); gr.addColorStop(0, "#2a4fae"); gr.addColorStop(1, NAVY);
-    g.fillStyle = gr; g.fillRect(x - bw / 2, y, bw, Bt - y); pts.push([x, y]);
-    g.save(); g.translate(x + 4, Bt + 12); g.rotate(-Math.PI / 4);
-    g.font = `500 ${n > 30 ? 13 : 18}px ${F}`; g.fillStyle = "#222"; g.textAlign = "right"; g.textBaseline = "middle";
-    if (n <= 31 || i % 2 === 0) g.fillText(d.date.slice(8) + "/" + d.date.slice(5, 7), 0, 0);
-    g.restore();
-  });
-  if (pts.length > 1) { g.strokeStyle = "#dc2626"; g.lineWidth = 3; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
-  g.fillStyle = "#dc2626"; pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 4.5, 0, Math.PI * 2); g.fill(); });
-  if (n <= 16) c.days.forEach((d, i) => { if (d.value > 0) T(inr(d.value), pts[i][0], pts[i][1] - 14, n > 12 ? 16 : 19, "#111", "800", "center"); });
-  else { const mi = c.days.reduce((b, d, i) => d.value > c.days[b].value ? i : b, 0); T(inr(c.days[mi].value), pts[mi][0], pts[mi][1] - 14, 18, "#111", "800", "center"); }
+  const drawBars = (y0, title, key, c1, c2, c3, pill) => {
+    box(668, y0 + 8, 408, 40, 18, pill); T(title, 872, y0 + 29, 24, "#fff", "800", "center", 380);
+    const L = 612, Rr = 1190, Tp = y0 + 80, Bt = y0 + 182, n = c.days.length, ax = niceAxis(Math.max(0, ...c.days.map(d => d[key]))), maxV = ax.max;
+    const yv = v => Bt - (v / maxV) * (Bt - Tp);
+    for (let v = 0; v <= maxV + 1e-9; v += ax.step) {
+      const yy = yv(v);
+      g.strokeStyle = "#dcdcdc"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, yy); g.lineTo(Rr, yy); g.stroke();
+      T(inr(v), L - 8, yy, 17, "#333", "500", "right");
+    }
+    g.strokeStyle = "#444"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Tp - 8); g.lineTo(L, Bt); g.lineTo(Rr, Bt); g.stroke();
+    const sl = (Rr - L - 6) / n, bw = Math.min(46, sl * 0.62), pts = [];
+    c.days.forEach((d, i) => {
+      const x = L + 4 + sl * i + sl / 2, y = yv(d[key]);
+      const gr = g.createLinearGradient(0, y, 0, Bt); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+      g.fillStyle = gr; g.fillRect(x - bw / 2, y, bw, Bt - y); pts.push([x, y]);
+      g.save(); g.translate(x + 4, Bt + 10); g.rotate(-Math.PI / 4);
+      g.font = `500 ${n > 30 ? 12 : 16}px ${F}`; g.fillStyle = "#222"; g.textAlign = "right"; g.textBaseline = "middle";
+      if (n <= 31 || i % 2 === 0) g.fillText(d.date.slice(8) + "/" + d.date.slice(5, 7), 0, 0);
+      g.restore();
+    });
+    if (pts.length > 1) { g.strokeStyle = c3; g.lineWidth = 3; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+    g.fillStyle = c3; pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 4, 0, Math.PI * 2); g.fill(); });
+    if (n <= 16) c.days.forEach((d, i) => { if (d[key] > 0) T(inr(d[key]), pts[i][0], pts[i][1] - 12, n > 8 ? 12 : 16, "#111", "800", "center"); });
+    else { const mi = c.days.reduce((b, d, i) => d[key] > c.days[b][key] ? i : b, 0); T(inr(c.days[mi][key]), pts[mi][0], pts[mi][1] - 12, 16, "#111", "800", "center"); }
+  };
+  drawBars(728, "Daily Sales Trend (Value ₹)", "value", "#2a4fae", NAVY, "#dc2626", NAVY);
+  drawBars(996, "Daily Count Trend (Units)", "qty", "#10b981", "#047857", "#f59e0b", "#047857");
 
   T(`System sales data • ${drive.name} • updated ${formatDisplayDate(TODAY_DATE)}`, W / 2, 1276, 17, "#44546f", "600", "center");
   return cv;
