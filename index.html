@@ -136,6 +136,8 @@
   .cd-panel { background: linear-gradient(180deg,#c8101a,#9a0a11); border: 1.5px solid #f3d27a; overflow: hidden; }
   .cd-panel h3 { margin: 0; padding: 7px 12px; font-size: 13px; font-weight: 900; letter-spacing: .01em; display: flex; gap: 6px; align-items: center; } .cd-panel h3 small { margin-left: auto; font-size: 10px; font-weight: 700; opacity: .85; }
   .cd-in { background: #fff8e6; margin: 0 6px 6px; border-radius: 12px; color: #1f2937; padding: 8px; }
+  .cd-avg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; } .cd-avg > div { border-radius: 12px; text-align: center; padding: 8px 4px; } .cd-avg p { margin: 0; font-size: 11px; font-weight: 800; color: #475569; } .cd-avg strong { display: block; font-size: 22px; font-weight: 900; color: #111; line-height: 1.2; }
+  .cd-req { margin-top: 10px; background: #0b2a6b; color: #fff; border-radius: 14px; padding: 8px 10px; text-align: center; } .cd-req p { margin: 0; font-size: 12px; font-weight: 800; } .cd-req small { font-weight: 600; opacity: .8; } .cd-req b { display: block; font-size: 20px; font-weight: 900; color: #fde047; } .cd-req b.v { color: #86efac; }
   .cd-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .cd-three > div { border-radius: 12px; text-align: center; padding: 6px 4px; } .cd-three p { margin: 0; font-size: 13px; font-weight: 800; } .cd-three strong { font-size: 34px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .cd-sub { margin: 0; padding: 0 12px 7px; font-size: 11px; font-weight: 700; opacity: .92; }
   .cd-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -881,8 +883,6 @@
         <select id="salesDriveSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold focus:outline-none"></select>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-      <button id="salesCopyBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold transition">📋 Copy image</button>
-      <button id="salesShareBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">📤 Share / Save image</button>
       <button id="salesManageBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">🔒 Upload / Edit sales data</button>
       </div>
     </div>
@@ -896,7 +896,9 @@
     </div>
 
     <!-- Manager-only upload panel -->
-    <div id="salesManage" class="hidden bg-slate-900 border border-emerald-700/50 rounded-2xl p-4 space-y-4">
+    <div id="salesManage" style="display:none" class="fixed inset-0 z-[60] bg-black/70 items-center justify-center p-3">
+     <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-900 border border-emerald-700/50 rounded-2xl p-4 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between"><h2 class="font-black text-white text-base">⬆ Upload / Edit sales data</h2><button id="salesManageClose" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button></div>
       <div class="space-y-2">
         <h3 class="font-extrabold text-sm text-white">1. Event targets (for this dashboard)</h3>
         <div class="grid grid-cols-2 gap-2">
@@ -936,6 +938,7 @@
         </div>
       </div>
       <p id="saleMsg" class="hidden text-xs font-semibold whitespace-pre-line"></p>
+     </div>
     </div>
 
     <div id="salesDash"></div>
@@ -4096,8 +4099,8 @@ function renderSales() {
   const drive = salesDrive();
   if (!drive) { dash.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Create a drive in Manager first</p>`; return; }
   sel.value = String(drive.id);
-  document.getElementById("salesManage").classList.toggle("hidden", !(managerUnlocked && state.salesPanelOpen));
-  document.getElementById("salesManageBtn").textContent = !managerUnlocked ? "🔒 Upload / Edit sales data" : state.salesPanelOpen ? "✕ Close upload panel" : "⬆ Upload / Edit sales data";
+  document.getElementById("salesManage").style.display = (managerUnlocked && state.salesPanelOpen) ? "flex" : "none";
+  document.getElementById("salesManageBtn").textContent = !managerUnlocked ? "🔒 Upload / Edit sales data" : "⬆ Upload / Edit sales data";
 
   const c = computeSales(drive), cfg = c.cfg;
   const pct = v => v === null ? "–" : v.toFixed(2) + "%";
@@ -4232,8 +4235,12 @@ document.getElementById("salesDriveSelect").addEventListener("change", e => {
 });
 document.getElementById("salesManageBtn").addEventListener("click", () => {
   if (!managerUnlocked) { state.afterUnlock = "sales"; state.salesPanelOpen = true; openLock(); return; }
-  state.salesPanelOpen = !state.salesPanelOpen; renderSales(); if (state.salesPanelOpen) fillSalesForms();
+  state.salesPanelOpen = true; renderSales(); fillSalesForms();
 });
+const closeSalesPopup = () => { state.salesPanelOpen = false; document.getElementById("salesManage").style.display = "none"; };
+document.getElementById("salesManageClose").addEventListener("click", closeSalesPopup);
+document.getElementById("salesManage").addEventListener("click", e => { if (e.target.id === "salesManage") closeSalesPopup(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.salesPanelOpen) closeSalesPopup(); });
 document.getElementById("saveCfgBtn").addEventListener("click", () => {
   const d = salesDrive(); if (!d) return;
   const valueTarget = Number(document.getElementById("cfgTarget").value) || 0, unitsPerDay = Number(document.getElementById("cfgUnits").value) || 0;
@@ -4288,7 +4295,6 @@ document.getElementById("salesDash").addEventListener("click", async e => {
     state.salesPanelOpen = true; renderSales(); fillSalesForms();
     document.getElementById("saleDate").value = rec.date; document.getElementById("saleQty").value = rec.qty; document.getElementById("saleValue").value = rec.value;
     saleMsg(`Editing ${formatDisplayDate(rec.date)} – change the numbers and tap “Save day”.`, true);
-    document.getElementById("salesManage").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
 
@@ -4542,6 +4548,8 @@ function cdTrendSVG(c, f) {
   c.days.forEach((d, i) => { if (i % step === 0 || i === n - 1) xl += `<text x="${X(i)}" y="${H - 14}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">${d.slice(8)}</text>`; });
   const bub = (x, y, t, bg, fg) => `<g class="cd-fade"><rect x="${Math.min(W - 4 - 44, x + 4)}" y="${y - 10}" width="44" height="20" rx="6" fill="${bg}"/><text x="${Math.min(W - 4 - 44, x + 4) + 22}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${fg}">${t}</text></g>`;
   const lastT = c.dayTgts[n - 1];
+  const lblStep = n <= 16 ? 1 : Math.ceil(n / 12);
+  const dlab = c.dayVals.map((v, i) => (i % lblStep === 0 || i === n - 1) && v > 0 && i !== si ? `<text x="${pts[i][0].toFixed(1)}" y="${(pts[i][1] - 7).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a" stroke="#fff" stroke-width="2.4" paint-order="stroke">${inr(v)}</text>` : "").join("");
   const hits = c.days.map((d, i) => `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${n > 40 ? 4 : 9}" fill="transparent" data-pick="${d}" style="cursor:pointer"><title>${cdDay(d)} ${cdWd(d)}: ${f(c.dayVals[i])}</title></circle>`).join("");
   const dots = n <= 40 ? c.dayVals.map((v, i) => `<circle class="cd-fade" style="animation-delay:${0.5 + i * 0.03}s" cx="${pts[i][0]}" cy="${pts[i][1]}" r="${i === si ? 5 : 2.8}" fill="${i === si ? "#fff" : "#06b6d4"}" stroke="#06b6d4" stroke-width="2"/>`).join("") : `<circle cx="${sx}" cy="${sy}" r="5" fill="#fff" stroke="#06b6d4" stroke-width="2"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" xmlns="http://www.w3.org/2000/svg">
@@ -4549,7 +4557,7 @@ function cdTrendSVG(c, f) {
     ${grid}<line x1="${sx}" x2="${sx}" y1="${pt}" y2="${Y(0)}" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>
     <path class="cd-area" d="${area}" fill="url(#cdArea)"/>${tg}
     <path class="cd-line" pathLength="1" d="${line}" fill="none" stroke="#06b6d4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-    ${dots}${xl}${hits}${bub(sx, Math.max(pt + 10, sy - 16), inr(c.dayVals[si]), "#22d3ee", "#04323a")}${lastT > 0 ? bub(W - pr - 44, Y(lastT), inr(lastT), "#fcd34d", "#4a3200") : ""}</svg>`;
+    ${dots}${dlab}${xl}${hits}${bub(sx, Math.max(pt + 10, sy - 16), inr(c.dayVals[si]), "#22d3ee", "#04323a")}${lastT > 0 ? bub(W - pr - 44, Y(lastT), inr(lastT), "#fcd34d", "#4a3200") : ""}</svg>`;
 }
 function cdDonutSVG(c) {
   const tot = c.deptTotal; let cum = 0, arcs = "", lbl = "";
@@ -4576,6 +4584,11 @@ function cdTable(c, f) {
     const we = WEEKEND_DAYS.includes(new Date(r.d + "T00:00:00").getDay());
     return `<tr data-pick="${r.d}" class="cd-row${r.d === c.rep ? " sel" : ""}"><td class="l"><b>${cdDay(r.d)}</b> <small class="${we ? "we" : ""}">${cdWd(r.d)}</small></td><td>${f(r.v)}</td><td>${r.t > 0 ? f(r.t) : "–"}</td><td style="background:${bg}"><b>${a === null ? "–" : a.toFixed(1) + "%"}</b></td></tr>`;
   }).join("");
+}
+function cdAvg(drive, c) {   // averages from the counts associates entered (+ system sales for the rupee figures)
+  const el = Math.max(1, c.elapsed || 1), evT = Number(drive.target) > 0 ? Number(drive.target) : (c.targetTotal || 0), sc = computeSales(drive), hasS = sc.cfg.valueTarget > 0 || sc.days.length > 0;
+  return { avgDay: c.till / el, pp: c.eligible ? c.till / c.eligible : null, ppDay: c.eligible ? c.till / el / c.eligible : null, perActive: c.whoTill ? c.till / c.whoTill : null,
+    evT, reqQty: evT > 0 ? Math.ceil(Math.max(0, evT - c.till) / Math.max(1, c.remDays)) : null, hasS, reqVal: sc.cfg.valueTarget > 0 ? sc.required : null, avgVal: sc.days.length ? sc.avgVal : null, ppVal: sc.days.length && sc.assoc ? sc.perPersonVal : null };
 }
 function cdHours(c) {
   const ks = Object.keys(c.hours).map(Number);
@@ -4609,7 +4622,7 @@ function renderCampaign() {
   const f = v => money ? "₹" + inr(v) : inr(v, dec);
   const N = (k, v, o = {}) => `<span data-n="${v}" data-k="${k}" data-dec="${o.dec ?? dec}"${o.pre === false || !money ? "" : ' data-pre="₹"'}${o.suf ? ` data-suf="${o.suf}"` : ""}>${o.suf ? v : f(v)}</span>`;
   const P = (k, v) => v === null ? "–" : `<span data-n="${v.toFixed(1)}" data-k="${k}" data-dec="1" data-suf="%">${v.toFixed(1)}%</span>`;
-  const noTgt = !(c.targetTotal > 0);
+  const noTgt = !(c.targetTotal > 0), av = cdAvg(drive, c);
   let i = 0; const st = () => `style="--i:${i++}"`;
   const tile = (cls, icon, label, val) => `<div class="cd-tile ${cls} cd-card" ${st()}><span class="ic">${icon}</span><div><p>${label}</p><strong>${val}</strong></div></div>`;
   const prevScroll = (dash.querySelector(".cd-scroll") || {}).scrollTop;
@@ -4648,8 +4661,16 @@ function renderCampaign() {
     </div>
     <div class="cd-g2">
       <div class="cd-panel cd-card" ${st()}><h3>🕒 LAST 7 DAYS PERFORMANCE <small>tap a day</small></h3><div class="cd-in" style="padding:0"><div class="cd-scroll"><table class="cd-tb"><thead><tr><th class="l">Date</th><th>Actual</th><th>Target</th><th>Ach %</th></tr></thead><tbody>${cdTable(c, f)}</tbody></table></div></div></div>
-      <div class="cd-panel cd-card" ${st()}><h3>📶 HOURLY PERFORMANCE – ${cdDay(rep)}</h3><div class="cd-in">${cdHours(c)}
-        <p class="cd-cap">Based on the time associates recorded their entries on ${cdDay(rep)}</p></div></div>
+      <div class="cd-panel cd-card" ${st()}><h3>📈 CURRENT AVERAGES <small>${c.elapsed} days • ${c.eligible} associates</small></h3><div class="cd-in">
+        <div class="cd-avg">
+          <div style="background:#fef3c7"><p>Avg ${uw} / Day</p><strong>${f(Math.round(av.avgDay * 10) / 10)}</strong></div>
+          <div style="background:#d1fae5"><p>Avg ${uw} / Person</p><strong>${av.pp === null ? "–" : f(Math.round(av.pp * 10) / 10)}</strong></div>
+          <div style="background:#e0f2fe"><p>Avg / Active Person</p><strong>${av.perActive === null ? "–" : f(Math.round(av.perActive * 10) / 10)}</strong></div>
+          <div style="background:#ede9fe"><p>Avg / Person / Day</p><strong>${av.ppDay === null ? "–" : f(Math.round(av.ppDay * 10) / 10)}</strong></div>
+          ${av.avgVal !== null ? `<div style="background:#fde8ea"><p>Avg Sales ₹ / Day</p><strong>₹${inr(Math.round(av.avgVal))}</strong></div><div style="background:#fde8ea"><p>Avg Sales ₹ / Person</p><strong>${av.ppVal === null ? "–" : "₹" + inr(Math.round(av.ppVal))}</strong></div>` : ""}
+        </div>
+        <div class="cd-req"><p>📊 Required Daily Sales <small>(to meet Event Target)</small></p>
+          <b>${av.reqQty === null ? "–" : f(av.reqQty) + (money ? "" : " " + uw) + " / day"}</b>${av.reqVal !== null ? `<b class="v">₹${inr(av.reqVal, 2)} / day</b>` : ""}</div></div></div>
     </div>
     <div class="cd-foot cd-card" ${st()}>
       <div><span class="ic">🎯</span><p>REVISED DAILY REQUIREMENT<br><small>(To achieve event target)</small></p></div>
@@ -4980,6 +5001,7 @@ function drawCampaignImage() {
       g.fillStyle = ar; g.beginPath(); c.dayVals.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.lineTo(X(n - 1), Bt); g.lineTo(X(0), Bt); g.closePath(); g.fill();
       g.strokeStyle = "#06b6d4"; g.lineWidth = 3.5; g.lineJoin = "round"; g.beginPath(); c.dayVals.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
       if (n <= 31) c.dayVals.forEach((v, i) => { g.fillStyle = "#06b6d4"; g.beginPath(); g.arc(X(i), Y(v), 3.5, 0, 7); g.fill(); });
+      { const ls = n <= 12 ? 1 : Math.ceil(n / 10); c.dayVals.forEach((v, i) => { if ((i % ls === 0) && i !== n - 1 && v > 0) T(inr(v), X(i), Y(v) - 11, 12, "#0f172a", "800", "center"); }); }
       const step = Math.ceil(n / 14); c.days.forEach((d, i) => { if (i % step === 0 || i === n - 1) T(d.slice(8), X(i), Bt + 16, 13, "#334155", "800", "center"); });
       const bub = (x, y, t, bgc, fg) => { const bx = Math.min(R + 44, x + 6); box(bx - 2, y - 13, 52, 26, 8, bgc); T(t, bx + 24, y, 16, fg, "900", "center", 48); };
       const last = n - 1; g.fillStyle = "#fff"; g.strokeStyle = "#06b6d4"; g.lineWidth = 3; g.beginPath(); g.arc(X(last), Y(c.dayVals[last]), 6, 0, 7); g.fill(); g.stroke();
@@ -5015,18 +5037,16 @@ function drawCampaignImage() {
       if (bgc) { g.fillStyle = bgc; g.fillRect(x0 + 346, y + 1, w - 346, rh - 1); } T(pctS(a), x0 + 396, y + rh / 2, 16, "#111", "900", "center"); });
   }
 
-  // hourly
-  panel(500, 980, 602, 320, `📶 HOURLY PERFORMANCE – ${cdDay(rep)}`);
-  { const ks = Object.keys(c.hours).map(Number), lo = Math.min(8, ...ks), hi = Math.max(21, ...ks), list = []; for (let h = lo; h <= hi; h++) list.push(h);
-    const mx = Math.max(1, ...list.map(h => c.hours[h] || 0)), top = list.reduce((m, h) => (c.hours[h] || 0) > (c.hours[m] || 0) ? h : m, list[0]);
-    const L = 520, R = 1086, Bt = 1226, Tp = 1062, bw = (R - L) / list.length;
-    g.strokeStyle = "#e5dcc0"; g.lineWidth = 1; for (let i = 1; i <= 4; i++) { const y = Bt - (Bt - Tp) * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); }
-    g.strokeStyle = "#94a3b8"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Bt); g.lineTo(R, Bt); g.stroke();
-    list.forEach((h, i) => { const v = round1(c.hours[h] || 0), bh = v / mx * (Bt - Tp - 22), x = L + i * bw + bw * 0.12, w = bw * 0.76;
-      if (bh > 0) { const gr = g.createLinearGradient(0, Bt - bh, 0, Bt); if (h === top) { gr.addColorStop(0, "#86efac"); gr.addColorStop(1, "#16a34a"); } else { gr.addColorStop(0, "#38bdf8"); gr.addColorStop(1, "#1d4ed8"); } g.fillStyle = gr; g.fillRect(x, Bt - bh, w, bh); }
-      T(v, x + w / 2, Bt - bh - 11, 14, "#0f172a", "900", "center");
-      T(`${h % 12 || 12}-${(h + 1) % 12 || 12}`, x + w / 2, Bt + 14, 11, "#475569", "800", "center"); T(h < 12 ? "AM" : "PM", x + w / 2, Bt + 28, 11, "#475569", "800", "center"); });
-    box(560, 1272, 482, 20, 8, "#f6e8bd"); T(`Based on the time associates recorded their entries on ${cdDay(rep)}`, 801, 1283, 12, "#333", "700", "center", 470);
+  // averages
+  panel(500, 980, 602, 320, `📈 CURRENT AVERAGES (${c.elapsed} days • ${c.eligible} associates)`);
+  { const av = cdAvg(drive, c), r1 = v => f(Math.round(v * 10) / 10);
+    const items = [[`Avg ${uw} / Day`, r1(av.avgDay), "#fef3c7"], [`Avg ${uw} / Person`, av.pp === null ? "–" : r1(av.pp), "#d1fae5"], ["Avg / Active Person", av.perActive === null ? "–" : r1(av.perActive), "#e0f2fe"], ["Avg / Person / Day", av.ppDay === null ? "–" : r1(av.ppDay), "#ede9fe"]];
+    if (av.avgVal !== null) { items.push(["Avg Sales ₹ / Day", "₹" + inr(Math.round(av.avgVal)), "#fde8ea"], ["Avg Sales ₹ / Person", av.ppVal === null ? "–" : "₹" + inr(Math.round(av.ppVal)), "#fde8ea"]); }
+    const rows = Math.ceil(items.length / 2), bh = rows > 2 ? 52 : 62;
+    items.forEach((q, i) => { const x = 516 + (i % 2) * 288, y = 1030 + Math.floor(i / 2) * (bh + 8); box(x, y, 280, bh, 12, q[2]); T(q[0], x + 140, y + 13, 14, "#475569", "800", "center", 260); T(q[1], x + 140, y + bh - 17, rows > 2 ? 22 : 26, "#111", "900", "center", 260); });
+    const ry = 1030 + rows * (bh + 8) + 2; box(516, ry, 568, 1292 - ry, 14, "#0b2a6b");
+    T("📊 Required Daily Sales (to meet Event Target)", 800, ry + 16, 16, "#fff", "800", "center", 540);
+    T((av.reqQty === null ? "–" : f(av.reqQty) + (money ? "" : " " + uw) + " / day") + (av.reqVal !== null ? "   |   ₹" + inr(av.reqVal, 2) + " / day" : ""), 800, ry + 42, 24, "#fde047", "900", "center", 540);
   }
 
   // footer
