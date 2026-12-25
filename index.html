@@ -136,6 +136,27 @@
   .cd-panel { background: linear-gradient(180deg,#c8101a,#9a0a11); border: 1.5px solid #f3d27a; overflow: hidden; }
   .cd-panel h3 { margin: 0; padding: 7px 12px; font-size: 13px; font-weight: 900; letter-spacing: .01em; display: flex; gap: 6px; align-items: center; } .cd-panel h3 small { margin-left: auto; font-size: 10px; font-weight: 700; opacity: .85; }
   .cd-in { background: #fff8e6; margin: 0 6px 6px; border-radius: 12px; color: #1f2937; padding: 8px; }
+
+  /* ===== Christmas theme ===== */
+  #xmasLights { position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 45; pointer-events: none; display: none; }
+  body.xmas #xmasLights { display: block; }
+  #xmasLights i { position: absolute; inset: 0; background-repeat: repeat-x; background-size: 72px 26px; }
+  #xmasLights i.a { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='26'%3E%3Cpath d='M0 3 Q18 13 36 3 T72 3' fill='none' stroke='%23166534' stroke-width='2'/%3E%3Cg%3E%3Cellipse cx='9' cy='11' rx='3.6' ry='5.2' fill='%23ef4444'/%3E%3Cellipse cx='45' cy='11' rx='3.6' ry='5.2' fill='%23facc15'/%3E%3C/g%3E%3C/svg%3E"); animation: xmTw 1.6s ease-in-out infinite; }
+  #xmasLights i.b { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='26'%3E%3Cg%3E%3Cellipse cx='27' cy='12' rx='3.6' ry='5.2' fill='%2322c55e'/%3E%3Cellipse cx='63' cy='12' rx='3.6' ry='5.2' fill='%2338bdf8'/%3E%3C/g%3E%3C/svg%3E"); animation: xmTw 1.6s ease-in-out .8s infinite; }
+  @keyframes xmTw { 0%,100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255,255,255,.55)); } 50% { opacity: .35; filter: none; } }
+  #xmasSnow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 44; pointer-events: none; display: none; }
+  body.xmas #xmasSnow { display: block; }
+  #xmasBar { display: none; }
+  body.xmas #xmasBar { display: flex; }
+  body.xmas header { border-bottom: 3px solid transparent !important; border-image: repeating-linear-gradient(45deg, #dc2626 0 14px, #f8fafc 14px 28px, #16a34a 28px 42px, #f8fafc 42px 56px) 1; margin-top: 0; }
+  body.xmas { background-image: radial-gradient(900px 420px at 12% -5%, rgba(220,38,38,.13), transparent 70%), radial-gradient(900px 420px at 92% -5%, rgba(22,163,74,.13), transparent 70%); background-attachment: fixed; }
+  body.xmas .top-av { position: relative; }
+  .xm-hat { display: none; position: absolute; width: 150%; max-width: 46px; left: -26%; top: -52%; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); z-index: 3; }
+  body.xmas .xm-hat { display: block; }
+  .xm-wrap { position: relative; }
+  #xmasToggle { position: fixed; left: 10px; bottom: 10px; z-index: 60; width: 38px; height: 38px; border-radius: 999px; background: #0f172a; border: 1px solid #475569; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  body.xmas #xmasToggle { border-color: #dc2626; }
+  @media (prefers-reduced-motion: reduce) { #xmasLights i { animation: none; } }
   .cd-avg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; } .cd-avg > div { border-radius: 12px; text-align: center; padding: 8px 4px; } .cd-avg p { margin: 0; font-size: 11px; font-weight: 800; color: #475569; } .cd-avg strong { display: block; font-size: 22px; font-weight: 900; color: #111; line-height: 1.2; }
   .cd-req { margin-top: 10px; background: #0b2a6b; color: #fff; border-radius: 14px; padding: 8px 10px; text-align: center; } .cd-req p { margin: 0; font-size: 12px; font-weight: 800; } .cd-req small { font-weight: 600; opacity: .8; } .cd-req b { display: block; font-size: 20px; font-weight: 900; color: #fde047; } .cd-req b.v { color: #86efac; }
   .cd-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .cd-three > div { border-radius: 12px; text-align: center; padding: 6px 4px; } .cd-three p { margin: 0; font-size: 13px; font-weight: 800; } .cd-three strong { font-size: 34px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -191,6 +212,9 @@
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans">
+<div id="xmasLights" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+<canvas id="xmasSnow" aria-hidden="true"></canvas>
+<button id="xmasToggle" type="button" title="Christmas mode on / off" aria-label="Christmas mode">🎄</button>
 
 <!-- ============================= OPENING SCREEN ============================= -->
 <div id="splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-slate-950" style="background-image:radial-gradient(700px 380px at 50% 38%, rgba(16,185,129,.20), transparent 70%)">
@@ -209,6 +233,8 @@
 
 <!-- ============================= TOAST LAYER ============================= -->
 <div id="toastLayer" class="fixed top-16 right-4 z-50 pointer-events-none flex flex-col items-end gap-2"></div>
+
+<div id="xmasBar" class="items-center justify-center gap-2 text-center text-[12px] sm:text-sm font-extrabold text-white py-1.5 px-3" style="background:linear-gradient(90deg,#991b1b,#166534 50%,#991b1b);margin-top:18px">🎅 Merry Christmas &amp; Happy New Year 🎄 <span class="hidden sm:inline">— wishing you a season of great sales!</span> ⛄</div>
 
 <!-- ============================= HEADER ============================= -->
 <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
@@ -1531,6 +1557,67 @@ function serializeHistory(arr) { return (arr || []).map(x => `${x.from}|${x.dept
 /* ---------- staff pictures: small square JPEGs kept on the phone, fetched from the sheet only when new or changed ---------- */
 const PH_KEY = "smartdrive_photos_v1";
 const photos = (() => { try { return JSON.parse(localStorage.getItem(PH_KEY) || "{}"); } catch (_) { return {}; } })();   // id -> { ts, data }
+
+/* ===================== Christmas mode ===================== */
+let XMAS = true; try { XMAS = localStorage.getItem("xmas") !== "0"; } catch (_) {}
+const XM_HAT = `<svg class="xm-hat" viewBox="0 0 64 56" aria-hidden="true"><g transform="rotate(-12 32 40)"><path d="M10 40 Q12 8 34 6 Q54 6 58 26 L56 40 Z" fill="#d4202c"/><path d="M34 6 Q46 8 52 18" fill="none" stroke="#f87171" stroke-width="2" opacity=".6"/><circle cx="58" cy="26" r="7" fill="#fff"/><rect x="5" y="36" width="54" height="13" rx="6.5" fill="#fff"/><rect x="5" y="36" width="54" height="13" rx="6.5" fill="none" stroke="#e2e8f0"/></g></svg>`;
+function xmasHatCanvas(g, cx, cy, r, sc) {          // Santa cap sitting on a round face
+  sc = sc || 1; const u = r * sc;
+  g.save(); g.translate(cx - r * 0.04, cy - r * 0.8); g.rotate(-0.3);
+  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 5; g.shadowOffsetY = 2;
+  g.fillStyle = "#d4202c"; g.beginPath(); g.moveTo(-0.95 * u, 0.12 * u); g.quadraticCurveTo(-0.8 * u, -1.05 * u, 0.25 * u, -1.1 * u); g.quadraticCurveTo(0.95 * u, -1.05 * u, 1.18 * u, -0.45 * u); g.lineTo(0.95 * u, 0.12 * u); g.closePath(); g.fill();
+  g.shadowColor = "transparent"; g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(-0.5 * u, -0.7 * u); g.quadraticCurveTo(0, -0.95 * u, 0.5 * u, -0.85 * u); g.stroke();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(1.18 * u, -0.42 * u, 0.26 * u, 0, Math.PI * 2); g.fill();
+  g.beginPath(); const bx = -1.08 * u, by = -0.14 * u, bw = 2.16 * u, bh = 0.46 * u, br = bh / 2;
+  g.moveTo(bx + br, by); g.arcTo(bx + bw, by, bx + bw, by + bh, br); g.arcTo(bx + bw, by + bh, bx, by + bh, br); g.arcTo(bx, by + bh, bx, by, br); g.arcTo(bx, by, bx + bw, by, br); g.closePath(); g.fill();
+  g.strokeStyle = "#e2e8f0"; g.lineWidth = 1; g.stroke();
+  g.restore();
+}
+function xmasDecor(cv, g) {                          // fairy lights, snow and a candy border on every shared picture
+  const k = g.getTransform().a || 1, W = cv.width / k, H = cv.height / k, s = Math.max(0.8, W / 1000);
+  g.save(); g.setTransform(k, 0, 0, k, 0, 0);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 42; i++) {                     // snow
+    const x = rnd() * W, y = rnd() * H, r = (1 + rnd() * 2) * s;
+    g.fillStyle = "rgba(255,255,255,.88)"; g.strokeStyle = "rgba(90,120,170,.35)"; g.lineWidth = 0.8;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  const cols = ["#ef4444", "#facc15", "#22c55e", "#38bdf8"], step = 46 * s, sag = 11 * s;   // lights
+  g.strokeStyle = "#14532d"; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(0, 2 * s);
+  for (let x = 0; x < W; x += step) g.quadraticCurveTo(x + step / 2, sag * 1.6, x + step, 2 * s);
+  g.stroke();
+  for (let x = step / 2, i = 0; x < W; x += step, i++) {
+    const y = sag * 0.8 + 2 * s, c = cols[i % 4];
+    g.fillStyle = "#1f2937"; g.fillRect(x - 2 * s, y - 3 * s, 4 * s, 4 * s);
+    g.shadowColor = c; g.shadowBlur = 10 * s; g.fillStyle = c; g.beginPath(); g.ellipse(x, y + 6 * s, 4.2 * s, 6.2 * s, 0, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(x - 1.4 * s, y + 4 * s, 1.1 * s, 2 * s, 0, 0, Math.PI * 2); g.fill();
+  }
+  const bh = 6 * s; g.save(); g.beginPath(); g.rect(0, H - bh, W, bh); g.clip();   // candy-cane edge
+  for (let x = -bh; x < W + bh; x += bh * 1.6) { g.fillStyle = "#dc2626"; g.beginPath(); g.moveTo(x, H); g.lineTo(x + bh, H - bh); g.lineTo(x + bh * 1.8, H - bh); g.lineTo(x + bh * 0.8, H); g.closePath(); g.fill(); }
+  g.restore(); g.fillStyle = "rgba(255,255,255,.0)";
+  g.restore();
+}
+(function xmasInit() {
+  const body = document.body, tg = document.getElementById("xmasToggle"), cv = document.getElementById("xmasSnow");
+  const apply = () => { body.classList.toggle("xmas", XMAS); tg.title = XMAS ? "Christmas mode ON – tap to turn off" : "Turn Christmas mode on"; tg.style.opacity = XMAS ? "1" : ".55"; };
+  tg.addEventListener("click", () => { XMAS = !XMAS; try { localStorage.setItem("xmas", XMAS ? "1" : "0"); } catch (_) {} apply(); if (XMAS) snowStart(); });
+  apply();
+  const g = cv.getContext("2d"); let flakes = [], run = false, W = 0, H = 0;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() { const d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  function make() { const n = Math.round(Math.min(60, Math.max(28, W / 18))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.8, v: 18 + Math.random() * 34, w: Math.random() * 6.28, a: 0.45 + Math.random() * 0.45 })); }
+  let last = 0;
+  function tick(t) {
+    if (!XMAS || document.hidden) { run = false; g.clearRect(0, 0, W, H); return; }
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; g.clearRect(0, 0, W, H);
+    flakes.forEach(f => { f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * 12 * dt; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } g.fillStyle = `rgba(255,255,255,${f.a})`; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); });
+    requestAnimationFrame(tick);
+  }
+  function snowStart() { if (run || reduce || !XMAS) return; size(); if (!flakes.length) make(); run = true; last = performance.now(); requestAnimationFrame(tick); }
+  addEventListener("resize", () => { if (run) { size(); make(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) snowStart(); });
+  snowStart();
+})();
 const photoImgs = new Map();                                    // id -> loaded Image (for the share pictures)
 const photoOf = id => (photos[id] && photos[id].data) || "";
 function savePhotosLocal() { try { localStorage.setItem(PH_KEY, JSON.stringify(photos)); } catch (_) {} }
@@ -2421,7 +2508,7 @@ function podiumFigure(st, pos, cx, topY, w) {          // pos 1..3; (cx, topY) =
       <path d="M50 82 L60 98 L70 82 Z" fill="${skin}"/>
       <circle cx="60" cy="108" r="6" fill="${c.ring}" stroke="rgba(0,0,0,.25)"/>
       ${arms}
-      <g class="pd-head">${head}<circle cx="60" cy="42" r="37.5" fill="none" stroke="${c.ring}" stroke-width="3.5"/></g>
+      <g class="pd-head">${head}<circle cx="60" cy="42" r="37.5" fill="none" stroke="${c.ring}" stroke-width="3.5"/>${XMAS ? `<g class="xm-pdhat" transform="rotate(-14 60 12)"><path d="M20 14 Q22 -34 62 -36 Q92 -36 102 -8 L98 14 Z" fill="#d4202c" stroke="rgba(0,0,0,.25)"/><circle cx="102" cy="-8" r="10" fill="#fff"/><rect x="14" y="6" width="92" height="17" rx="8.5" fill="#fff" stroke="#e2e8f0"/></g>` : ""}</g>
     </g></svg>`;
 }
 function podiumHTML(rows, unit, big) {
@@ -2526,7 +2613,7 @@ function renderReports() {
         ${first ? '<span class="top-crown">👑</span>' : ""}
         <div class="flex items-center gap-2 sm:gap-3">
           <div class="shrink-0 w-8 text-center">${rk <= 3 ? `<span class="top-medal text-2xl" style="--d:${i * 0.4}s">${MEDAL[rk - 1]}</span>` : `<span class="inline-flex w-7 h-7 rounded-full bg-slate-800 text-emerald-300 text-xs font-extrabold items-center justify-center">${rk}</span>`}</div>
-          <div class="shrink-0 ${first ? "trophy-wrap" : ""}"><div class="top-av ${photoOf(st.id) ? "w-12 h-12" : "w-10 h-10"} rounded-full overflow-hidden flex items-center justify-center text-xs font-black text-slate-950" style="background:linear-gradient(135deg,${bar.split(",")[0]},${bar.split(",")[1]});${photoOf(st.id) ? `box-shadow:0 0 0 2px ${bar.split(",")[0]}` : ""}">${photoOf(st.id) ? `<img src="${photoOf(st.id)}" class="w-full h-full object-cover" alt="">` : escapeHtml(initials(st.name))}</div></div>
+          <div class="shrink-0 xm-wrap ${first ? "trophy-wrap" : ""}">${XM_HAT}<div class="top-av ${photoOf(st.id) ? "w-12 h-12" : "w-10 h-10"} rounded-full overflow-hidden flex items-center justify-center text-xs font-black text-slate-950" style="background:linear-gradient(135deg,${bar.split(",")[0]},${bar.split(",")[1]});${photoOf(st.id) ? `box-shadow:0 0 0 2px ${bar.split(",")[0]}` : ""}">${photoOf(st.id) ? `<img src="${photoOf(st.id)}" class="w-full h-full object-cover" alt="">` : escapeHtml(initials(st.name))}</div></div>
           <div class="min-w-0 flex-1">
             <p class="text-[13px] font-extrabold text-white truncate">${escapeHtml(st.name)}</p>
             <p class="text-[10px] text-slate-400 truncate"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${escapeHtml(st.dept)}</span> <span class="ml-1">${sub}</span></p>
@@ -4438,6 +4525,7 @@ function drawSalesImage() {
   drawBars(996, "Daily Count Trend (Units)", "qty", "#10b981", "#047857", "#f59e0b", "#047857");
 
   T(`System sales data • ${drive.name} • updated ${formatDisplayDate(TODAY_DATE)}`, W / 2, 1276, 17, "#44546f", "600", "center");
+  if (XMAS) xmasDecor(cv, cv.getContext("2d"));
   return cv;
 }
 async function salesImageBlob() {
@@ -4796,6 +4884,7 @@ function drawTopImage() {
     const pim = photoImgs.get(r.id);
     if (pim && pim.complete && pim.naturalWidth) { g.save(); g.beginPath(); g.arc(142, y + 44, 28, 0, 7); g.clip(); g.drawImage(pim, 114, y + 16, 56, 56); g.restore(); }   // the face, inside a coloured ring
     else T(String(r.name).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase(), 142, y + 45, 22, "#0f172a", "900", "center");
+    if (XMAS) xmasHatCanvas(g, 142, y + 44, 30, 0.85);
     if (first) T("🏆", 176, y + 18, 34, "#fbbf24", "700", "center");
     T(r.name, 190, y + 32, 28, "#fff", "800", "left", 330);
     g.font = `700 17px ${F}`; const dw = g.measureText(r.dept).width + 20; rr(190, y + 52, dw, 26, 7); g.fillStyle = "#1e293b"; g.fill(); T(r.dept, 200, y + 66, 17, "#cbd5e1", "700");
@@ -4831,6 +4920,7 @@ function drawTopImage() {
     bits.forEach((t, i) => T(t, bits.length === 1 ? W / 2 : 56 + i * (pw / (bits.length - 1)), y0 + (tgt > 0 ? 142 : 116), 18, "#cbd5e1", "700", i === 0 ? "left" : i === bits.length - 1 ? "right" : "center"));
   }
   T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, H - 38, 18, "#64748b", "600", "center");
+  if (XMAS) xmasDecor(cv, cv.getContext("2d"));
   return cv;
 }
 /* ---------- Send to WhatsApp: image + analysis message in ONE share ---------- */
@@ -4921,6 +5011,7 @@ function drawDeptImage() {
   const fy = 170 + n * rowH + 6;
   T(`Store total: ${deptValTxt(d.unit, d.storeTotal)}${d.storeTarget > 0 ? ` of ${deptValTxt(d.unit, d.storeTarget)} (${Math.round(d.storeTotal / d.storeTarget * 100)}%)` : ""}`, W / 2, fy + 22, 26, "#fde68a", "800", "center", W - 80);
   T(`SmartDrive • ${formatDisplayDate(TODAY_DATE)}`, W / 2, fy + 66, 20, "#64748b", "600", "center");
+  if (XMAS) xmasDecor(cv, cv.getContext("2d"));
   return cv;
 }
 function deptMessage() {
@@ -5056,6 +5147,7 @@ function drawCampaignImage() {
   E("📊", 782, 1350, 38); T("TARGET FORECAST", 822, 1338, 16, "#fff", "900", "left", 270);
   T(c.elapsed ? `At current pace: ${f(Math.round(c.forecast))}${noTgt ? "" : " (" + Math.round(c.forecast / c.targetTotal * 100) + "% of target)"}` : "Needs 1 day of data", 822, 1362, 13, "#fde68a", "700", "left", 270);
   T(`Associate entries • ${drive.name} • ${formatDisplayDate(TODAY_DATE)}`, W / 2, 1394, 12, "rgba(255,255,255,.75)", "600", "center");
+  if (XMAS) xmasDecor(cv, cv.getContext("2d"));
   return cv;
 }
 async function cdImageBlob() {
