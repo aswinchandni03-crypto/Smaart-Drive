@@ -1605,18 +1605,18 @@ function xmasDecor(cv, g) {                          // fairy lights, snow and a
   const g = cv.getContext("2d"); let flakes = [], run = false, W = 0, H = 0;
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function size() { const d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
-  function make() { const n = Math.round(Math.min(60, Math.max(28, W / 18))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.8, v: 18 + Math.random() * 34, w: Math.random() * 6.28, a: 0.45 + Math.random() * 0.45 })); }
+  function make() { const n = Math.round(Math.min(60, Math.max(28, W / 18))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 3, v: 18 + Math.random() * 34, w: Math.random() * 6.28, a: 0.65 + Math.random() * 0.35 })); }
   let last = 0;
   function tick(t) {
     if (!XMAS || document.hidden) { run = false; g.clearRect(0, 0, W, H); return; }
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; g.clearRect(0, 0, W, H);
-    flakes.forEach(f => { f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * 12 * dt; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } g.fillStyle = `rgba(255,255,255,${f.a})`; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); });
+    flakes.forEach(f => { const sp = reduce ? 0.5 : 1; f.y += f.v * dt * sp; f.w += dt; f.x += Math.sin(f.w) * 12 * dt * sp; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } g.fillStyle = `rgba(255,255,255,${f.a})`; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); });
     requestAnimationFrame(tick);
   }
-  function snowStart() { if (run || reduce || !XMAS) return; size(); if (!flakes.length) make(); run = true; last = performance.now(); requestAnimationFrame(tick); }
+  function snowStart() { if (run || !XMAS) return; size(); if (!flakes.length) make(); run = true; last = performance.now(); requestAnimationFrame(tick); }
   addEventListener("resize", () => { if (run) { size(); make(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) snowStart(); });
-  snowStart();
+  snowStart(); addEventListener("pageshow", snowStart); addEventListener("focus", snowStart); setInterval(() => { if (XMAS && !run && !document.hidden) snowStart(); }, 3000);
 })();
 const photoImgs = new Map();                                    // id -> loaded Image (for the share pictures)
 const photoOf = id => (photos[id] && photos[id].data) || "";
